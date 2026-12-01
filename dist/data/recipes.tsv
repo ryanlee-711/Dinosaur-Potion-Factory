@@ -51,10 +51,10 @@ brewer	1	12	flower_essence	10	extended_base_potion	1	flame_potion	1
 brewer	1	10	flower_essence	1	thick_potion	1	blooming_brew	1
 								
 brewer	1	30	life_dew	1	water	1	mystic_solution	1
-brewer	1	30	drupe_essence	5	mystic_solution	1	cocktail_1	1
-brewer	1	30	faegrass_essence	5	cocktail_1	1	cocktail_2	1
-brewer	1	30	feather_essence	5	cocktail_2	1	cocktail_3	1
-brewer	1	30	flower_essence	5	cocktail_3	1	elixir	1
+brewer	1	30	strength_crystal	4	mystic_solution	1	cocktail_1	1
+brewer	1	30	haste_crystal	4	cocktail_1	1	cocktail_2	1
+brewer	1	30	float_crystal	4	cocktail_2	1	cocktail_3	1
+brewer	1	30	warmth_crystal	4	cocktail_3	1	elixir	1
 								
 								
 								
