@@ -20,7 +20,7 @@ struct FrameInput {
 
     glm::vec2 direction;
     bool sprint = false;   // Shift held and not in inventory
-    Button interact, quicksave, flip;
+    Button interact, quicksave, flip, drop_item;
     Button numkeys[10];
 };
 
