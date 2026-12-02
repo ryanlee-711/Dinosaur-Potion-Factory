@@ -8,6 +8,8 @@
 #include <map>
 
 struct World;
+struct Tilemap;
+struct ParticlePreset;
 
 // The dwarf: movement, collision and drawing.
 //
@@ -18,6 +20,7 @@ public:
 	bool moving = false;
 	float dust_distance = 0.0f;
 	static constexpr float DUST_STEP = 10.0f;
+	float hover_time = 0.0f; // keeps counting, for the floating bob
 
 	static constexpr float WALK_SPEED = 80.0f; // pixels per second (5 tiles/second)
 	static constexpr float SPRINT_MULTIPLIER = 1.5f; // holding Shift multiplies walking speed by this
@@ -36,6 +39,9 @@ public:
 
 	Rect hitbox() const override;
 	void draw(Sprites &batch) const override;
+
+	// footstep dust that fits the ground at 'feet' (grass, snow, or plain)
+	static ParticlePreset const &step_dust_for(Tilemap const &map, glm::vec2 feet);
 	void get_occupied(std::vector<glm::ivec2> *ans) const override;
 
 	std::string save() const override;

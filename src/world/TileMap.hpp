@@ -61,6 +61,11 @@ struct Tilemap {
 	// The world-pixel rectangle a tile covers
 	static Rect tile_rect(glm::ivec2 tile);
 
+	// CPU copy of the tileset image, so the game can ask what the ground looks like somewhere
+	void load_tileset_pixels(std::string const &png_path);
+	// color of the topmost non-transparent tile pixel at a world point (alpha 0 = nothing there)
+	glm::u8vec4 ground_color(glm::vec2 world_px) const;
+
 	// Throws if any tile type points past the end of the tileset image
 	void validate_tileset(Texture const &tileset) const;
 
@@ -69,6 +74,10 @@ struct Tilemap {
 
 	// Used by editor
 	void save();
+
+private:
+	std::vector< glm::u8vec4 > tileset_pixels; // row 0 = top of the image
+	glm::uvec2 tileset_size = glm::uvec2(0);
 };
 
 struct TileHash {
@@ -77,6 +86,6 @@ struct TileHash {
 
 		size_t tmp = static_cast<size_t>(tile.y * 2 + tile.x + 1);
         size_t value = 4 * static_cast<size_t>(tile.x) + tmp * tmp;
-		return std::hash<size_t>{}(value);		
+		return std::hash<size_t>{}(value);
 	}
 };

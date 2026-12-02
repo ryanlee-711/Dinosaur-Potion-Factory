@@ -123,6 +123,36 @@ namespace Presets {
 		.behind = true,
 	};
 
+	ParticlePreset const StepDustGrass{
+		.count_min = 2, .count_max = 3,
+		.spawn_box = glm::vec2(6.0f, 2.0f),
+		.life_min = 0.35f, .life_max = 0.55f,
+		.speed_min = 4.0f, .speed_max = 10.0f,
+		.angle = -90.0f, .spread = 120.0f,
+		.drag = 4.0f,
+		//tints are linear (the canvas is sRGB): these show as dirt brown, about (108, 72, 40)
+		.color_start = glm::u8vec4(38, 17, 5, 0xe0),
+		.color_end = glm::u8vec4(38, 17, 5, 0x00),
+		.fade = Fade::Linear,
+		.frame_first = 1, .frame_count = 3,
+		.behind = true,
+	};
+
+	ParticlePreset const StepDustSnow{
+		.count_min = 2, .count_max = 3,
+		.spawn_box = glm::vec2(6.0f, 2.0f),
+		.life_min = 0.35f, .life_max = 0.55f,
+		.speed_min = 4.0f, .speed_max = 10.0f,
+		.angle = -90.0f, .spread = 120.0f,
+		.drag = 4.0f,
+		//shows as a dark grey, about (80, 86, 100)
+		.color_start = glm::u8vec4(20, 24, 32, 0xe8),
+		.color_end = glm::u8vec4(20, 24, 32, 0x00),
+		.fade = Fade::Linear,
+		.frame_first = 1, .frame_count = 3,
+		.behind = true,
+	};
+
 	ParticlePreset const WoodChips{
 		.count_min = 4, .count_max = 6,
 		.spawn_box = glm::vec2(8.0f, 6.0f),

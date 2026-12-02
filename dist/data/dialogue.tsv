@@ -90,7 +90,8 @@ minerguy	quest_done	Try use the haste crystal on a plant. See what happens...
 
 bridge	name	Wooden Bridge
 bridge	greet	A broken wooden bridge... Can it be repaired?
-bridge	hello	A bridge...?
+bridge	hello	A bridge...
+bridge	label:offer	Repair the bridge
 bridge	quest_offer	The bridge requires some planks to be repaired.
 bridge	quest_accept	Let's repair the bridge! Perhaps the Lumberjack could help.
 bridge	quest_decline	Perhaps not now...
@@ -99,7 +100,8 @@ bridge	quest_done	The bridge is fully repaired!
 
 bridge2	name	Wooden Bridge
 bridge2	greet	A broken wooden bridge... Can it be repaired?
-bridge2	hello	A bridge...?
+bridge2	hello	A bridge...
+bridge2	label:offer	Repair the bridge
 bridge2	quest_offer	The bridge requires some planks to be repaired.
 bridge2	quest_accept	Let's repair the bridge! Perhaps the Lumberjack could help.
 bridge2	quest_decline	Perhaps not now...

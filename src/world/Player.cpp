@@ -43,6 +43,9 @@ void Player::update(FrameInput const &input, float elapsed, World const &world) 
 	//diagonal input shouldn't be faster than straight input
 	if (glm::length(direction) > 1.0f) direction = glm::normalize(direction);
 
+	hover_time += elapsed;
+	if (hover_time > 1000.0f) hover_time -= 1000.0f;
+
 	moving = (direction != glm::vec2(0.0f));
 	if (!moving) return;
 
@@ -73,8 +76,29 @@ void Player::update(FrameInput const &input, float elapsed, World const &world) 
 	dust_distance += glm::length(position - before);
 	if (dust_distance >= DUST_STEP) {
 		dust_distance -= DUST_STEP;
-		world.particles->burst(Presets::StepDust, position - glm::vec2(facing) * 4.0f);
+		//no dust while floating; otherwise its color depends on what's under the feet
+		if (effect_level("float") == 0) {
+			world.particles->burst(step_dust_for(world.map, position), position - glm::vec2(facing) * 4.0f);
+		}
 	}
+}
+
+//which footstep dust fits the ground at 'feet': brown on grass, grey on snow, the plain dust elsewhere.
+//Looks at three pixels around the feet (the map's actual art) and goes with the majority.
+ParticlePreset const &Player::step_dust_for(Tilemap const &map, glm::vec2 feet) {
+	int grass = 0, snow = 0, other = 0;
+	for (float dx : {-3.0f, 0.0f, 3.0f}) {
+		glm::u8vec4 c = map.ground_color(feet + glm::vec2(dx, -2.0f));
+		int r = c.r, g = c.g, b = c.b;
+		int lo = std::min({r, g, b}), hi = std::max({r, g, b});
+		if (c.a < 128) other += 1;
+		else if (g > r + 25 && g > b + 25) grass += 1;          //green
+		else if (lo >= 190 && hi - lo <= 40) snow += 1;         //bright and not colorful
+		else other += 1;
+	}
+	if (grass >= 2) return Presets::StepDustGrass;
+	if (snow >= 2) return Presets::StepDustSnow;
+	return Presets::StepDust;
 }
 
 void Player::move_axis(int axis, float amount, World const &world) {
@@ -119,7 +143,22 @@ void Player::draw(Sprites &batch) const {
 	Rect src{float(anim_frame * PLAYER_FRAME_W), float(frame * PLAYER_FRAME_H), float(PLAYER_FRAME_W), float(PLAYER_FRAME_H)};
 	//round to whole pixels so the sprite never sits between pixels:
 	glm::vec2 top_left = glm::round(position) - glm::vec2(PLAYER_FRAME_W * 0.5f, float(PLAYER_FRAME_H));
-	
+
+	//floating: a soft oval shadow stays on the ground, and the dwarf hovers above it, bobbing gently
+	if (effect_level("float") > 0) {
+		float lift = std::round(5.0f + 1.5f * std::sin(hover_time * 3.0f));
+		glm::vec2 feet = glm::round(position);
+		constexpr float HALF_W = 7.0f;
+		constexpr int ROWS = 5;
+		uint8_t alpha = uint8_t(std::clamp(95.0f - lift * 4.0f, 40.0f, 95.0f));
+		for (int row = 0; row < ROWS; ++row) {
+			float t = (float(row) + 0.5f) / float(ROWS) * 2.0f - 1.0f; //-1..1 down the oval
+			float half = std::round(HALF_W * std::sqrt(std::max(0.0f, 1.0f - t * t)));
+			batch.fill_rect(Rect{feet.x - half, feet.y - 3.0f + float(row), 2.0f * half, 1.0f}, glm::u8vec4(0x10, 0x0c, 0x18, alpha));
+		}
+		top_left.y -= lift;
+	}
+
 	if (facing.y >= 0) {
 		batch.draw(*player_texture, src, top_left);
 	}
@@ -130,14 +169,14 @@ void Player::draw(Sprites &batch) const {
 			if (facing.y < 0) offset = glm::vec2{19.0f, 13.0f};
 			if (facing.x < 0) offset = glm::vec2{6.0f, 16.0f};
 			if (facing.x > 0) offset = glm::vec2{10.0f, 16.0f};
-			
+
 			batch.draw(*item->texture, Rect{0.0f, 0.0f, 16.0f, 16.0f}, top_left + offset);
 		}
 	}
 	if (facing.y < 0) {
 		batch.draw(*player_texture, src, top_left);
 	}
-	
+
 }
 
 Rect Player::hitbox() const {
@@ -174,7 +213,7 @@ void Player::load(std::string line) {
      */
     uint32_t read_uid;
 	std::string entity_type;
-    
+
     if (!(ss >> read_uid >> entity_type)) {
         throw std::runtime_error{"UID read failure"};
     }

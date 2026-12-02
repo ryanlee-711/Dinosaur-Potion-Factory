@@ -3,6 +3,7 @@
 #include "../main/GameConfig.hpp"
 #include "../rendering/Sprites.hpp"
 #include "../rendering/Texture.hpp"
+#include "../starter/load_save_png.hpp"
 
 #include <algorithm>
 #include <array>
@@ -139,6 +140,29 @@ Rect Tilemap::tile_rect(glm::ivec2 tile) {
 
 void Tilemap::validate_tileset(Texture const &tileset) const {
 
+}
+
+void Tilemap::load_tileset_pixels(std::string const &png_path) {
+	load_png(png_path, &tileset_size, &tileset_pixels, UpperLeftOrigin);
+}
+
+glm::u8vec4 Tilemap::ground_color(glm::vec2 world_px) const {
+	if (tileset_pixels.empty() || tile_layers.size() < 2) return glm::u8vec4(0);
+	glm::ivec2 tile = tile_at_point(world_px);
+	if (!in_bounds(tile)) return glm::u8vec4(0);
+	uint32_t columns = std::max(1u, tileset_size.x / TILE_SIZE);
+	glm::ivec2 inside = glm::ivec2(glm::floor(world_px)) - tile * int(TILE_SIZE);
+	//the top layer drawn last, so look from the top down for the first pixel that isn't see-through
+	for (size_t layer = tile_layers.size() - 1; layer >= 1; --layer) {
+		int32_t index = tile_layers[layer][size_t(tile.y) * size.x + size_t(tile.x)] & (~SOLID_MASK);
+		uint32_t px = (uint32_t(index) % columns) * TILE_SIZE + uint32_t(inside.x);
+		uint32_t py = (uint32_t(index) / columns) * TILE_SIZE + uint32_t(inside.y);
+		if (px < tileset_size.x && py < tileset_size.y) {
+			glm::u8vec4 color = tileset_pixels[size_t(py) * tileset_size.x + px];
+			if (color.a >= 128) return color;
+		}
+	}
+	return glm::u8vec4(0);
 }
 
 void Tilemap::draw(Sprites &batch, Texture const &tileset_texture, glm::vec2 view_min, glm::vec2 view_max) const {

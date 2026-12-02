@@ -10,6 +10,9 @@ public:
 
     void draw(Sprites &batch) const override;
     Rect hitbox() const override;
+    // the "!" and the E bubble sit just above the top middle of the bridge (its position is the sprite's top-left corner)
+    glm::vec2 marker_anchor() const override;
+    glm::vec2 hint_anchor() const override;
     void get_occupied(std::vector<glm::ivec2> *out) const override;
 
     void repair() {

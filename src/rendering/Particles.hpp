@@ -58,7 +58,9 @@ struct ParticleEmitter {
 
 namespace Presets {
 	extern ParticlePreset const RockDebris;
-	extern ParticlePreset const StepDust;
+	extern ParticlePreset const StepDust;      //walking (cave floor, dirt)
+	extern ParticlePreset const StepDustGrass; //walking on grass: brown dirt
+	extern ParticlePreset const StepDustSnow;  //walking on snow: grey
 	extern ParticlePreset const WoodChips; //axe hits a tree
 	extern ParticlePreset const Leaves;    //a tree lands on the ground
 	extern ParticlePreset const Feathers;  //a feather plucked from a vulmanid

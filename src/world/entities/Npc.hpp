@@ -59,7 +59,7 @@ public:
     float get_progress() const override;
 
     // Where the "!" floats, world pixels
-    glm::vec2 marker_anchor() const;
+    virtual glm::vec2 marker_anchor() const;
 
     NpcDef const &definition() const { return *def; }
     Inventory &trade_inventory() { return trade; }

@@ -186,6 +186,7 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 
 	// initialize tileset
 	tileset = std::make_unique<Texture>(data_path("assets/tileset.png"));
+	map.load_tileset_pixels(data_path("assets/tileset.png")); //for ground_color() (footstep dust color)
 	// stand in the middle of the spawn tile, feet near its bottom:
 	player.position = Tilemap::tile_center(glm::ivec2{136, 52}) + glm::vec2(0.0f, TILE_SIZE * 0.25f);
 	player.uid = 15213;
