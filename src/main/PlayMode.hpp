@@ -200,6 +200,10 @@ struct PlayMode : Mode {
 	//short message from the last interaction ("Your bag is full"), shown for a few seconds:
 	std::string message;
 	float message_timer = 0.0f;
+
+	// where the dwarf goes back to if Warmth II runs out inside a snowstorm
+	// Updated every frame the dwarf is outside every storm; starts at home (same spot as the backslash key).
+	glm::vec2 last_outside_storm = glm::vec2(136.0f * 16.0f + 8.0f, 52.0f * 16.0f + 8.0f + 4.0f);
 	float hint_time = 0.0f;              // drives the bob of the floating gather hints
 
 	//----- rendering -----

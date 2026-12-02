@@ -30,6 +30,7 @@
 #include "../world/entities/Npc.hpp"
 #include "../world/entities/Bridge.hpp"
 #include "../world/entities/Prop.hpp"
+#include "../world/entities/Snowstorm.hpp"
 #include "../world/Dialogue.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -251,22 +252,22 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 	quests.emplace_back(
 			Quest{"Semi-automate strength potion!?",
 						std::vector<ItemRecord>{ItemRecord{"strength_potion", 8}},
-						-1});
+						5});
 
 	quests.emplace_back(
 			Quest{"Get some haste potions",
 						std::vector<ItemRecord>{ItemRecord{"haste_potion", 8}},
-						-1});
+						6});
 
 	quests.emplace_back(
 			Quest{"Get some float potions",
 						std::vector<ItemRecord>{ItemRecord{"float_potion", 8}},
-						-1});
+						7});
 
 	quests.emplace_back(
 			Quest{"Get some warmth potions",
 						std::vector<ItemRecord>{ItemRecord{"warmth_potion", 8}},
-						-1});
+						8});
 
 	quests.emplace_back(
 			Quest{"Get the ultimate elixir of life",
@@ -532,6 +533,35 @@ void PlayMode::update(float elapsed)
 	glm::vec2 player_position_before = player.position;
 	player.update(input, elapsed, world);
 	bool player_moving = glm::length(player.position - player_position_before) > 0.001f;
+
+	// Snowstorm (around the Life Dew): only Warmth II gets you in. Bumping it without says so;
+	// if Warmth II runs out while inside, the cold throws you back to the last spot outside a storm.
+	{
+		bool warm_enough = Snowstorm::can_enter(player.effect_level("warmth"));
+		Rect feet = player.hitbox();
+		glm::vec2 probe_dir = input.direction;
+		if (glm::length(probe_dir) > 0.0f) probe_dir = glm::normalize(probe_dir);
+		Rect probe{feet.x + probe_dir.x * 2.0f, feet.y + probe_dir.y * 2.0f, feet.w, feet.h};
+		bool inside = false, bumped = false;
+		for (auto const &entity : entities) {
+			auto *storm = dynamic_cast< Snowstorm * >(entity.get());
+			if (storm == nullptr) continue;
+			Rect box = storm->hitbox();
+			if (box.overlaps(feet)) inside = true;
+			else if (!warm_enough && probe_dir != glm::vec2(0.0f) && box.overlaps(probe)) bumped = true;
+		}
+		if (inside && !warm_enough) {
+			player.position = last_outside_storm;
+			message = "The storm's cold drove you back! You need Warmth II";
+			message_timer = MESSAGE_SECONDS;
+		} else if (!inside) {
+			last_outside_storm = player.position;
+			if (bumped) {
+				message = "Too cold! Only Warmth II gets you through this storm";
+				message_timer = MESSAGE_SECONDS;
+			}
+		}
+	}
 
 	// Close panel if walked away
 	if (opened_entity != nullptr && player.hitbox().distance_to(opened_entity->hitbox()) > CONTAINER_CLOSE_DISTANCE)
@@ -1202,6 +1232,12 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 		{
 			entity->draw(batch);
 		}
+		// snowstorms go over everything in the world (the plant and the dwarf inside show through the haze)
+		for (auto const &entity : entities)
+		{
+			if (auto const *storm = dynamic_cast< Snowstorm const * >(entity.get()))
+				storm->draw_overlay(batch);
+		}
 	}
 	particles.draw(batch, false);
 
@@ -1513,7 +1549,7 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			if (Item const *item = Item::get(hovered->inventory->slots[hovered->slot].first))
 			{
 				Rect const &r = hovered->rect;
-				
+
 				float text_h = slot * 0.4f;
 				auto text_size = get_text_size(item->name, static_cast<int>(text_h));
 				float text_w = text_size.x;
@@ -1589,7 +1625,7 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			// right-aligned: start one text width (plus a margin) in from the right edge
 			float x = std::floor(float(drawable_size.x) - text_h * 0.5f - text_width(text) * text_h);
 			glm::vec3 anchor(x, y, 0.0f);
-			
+
 			draw_text_line(ui_batch, text, anchor, glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size);
 			y += text_h * 1.4f;
 		}
@@ -2681,7 +2717,7 @@ void PlayMode::load()
 			|| entity_type == "waystone"
 			|| entity_type == "minerguy"
 			|| entity_type == "ice_elf"
-			|| entity_type == "handbook"    
+			|| entity_type == "handbook"
 		) {
 			add_entity<Npc>(entities, glm::vec2{0.0f, 0.0f}, uid); //load() sets which npc
 		} else if (entity_type == "bridge" || entity_type == "bridge2") {
@@ -2692,6 +2728,8 @@ void PlayMode::load()
 					bridge->repair();
 				}
 			}
+		} else if (entity_type == "snowstorm") {
+			add_entity<Snowstorm>(entities, glm::vec2{0.0f, 0.0f}, uid); //load() sets position and size
 		} else if (entity_type == "woodpile" || entity_type == "chopping_stump") {
 			add_entity<Prop>(entities, glm::vec2{0.0f, 0.0f}, uid); //load() sets which prop
 		} else if (entity_type == "pipe") {

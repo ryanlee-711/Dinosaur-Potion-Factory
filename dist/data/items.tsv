@@ -29,7 +29,7 @@ drupe_water	Drupe Water		assets/NEW_SPRITES/drupe_water.png						1
 druped_glowing_flower	Glittering Flameflower	Flameflower fermented with drupe water	assets/NEW_SPRITES/druped_glowing_flower.png						1
 drupeflower_mix	Drupeflame Mix	TODO	assets/NEW_SPRITES/drupeflower_mix.png						1
 drupegrass_cocktail	Faedrupe Cocktail	TODO	assets/NEW_SPRITES/drupegrass_cocktail.png						1
-elixir	The Elixir	The ultimate potion!	assets/NEW_SPRITES/elixir.png						1
+elixir	Elixir of Life	The ultimate potion!	assets/NEW_SPRITES/elixir.png						1
 extended_base_potion	Extended Base Potion	lasts longer	assets/NEW_SPRITES/extended_base_potion.png						1
 extended_float_potion	Extended Float Potion	lasts longer	assets/NEW_SPRITES/extended_float_potion.png						1
 extended_haste_potion	Extended Haste Potion	lasts longer	assets/NEW_SPRITES/extended_haste_potion.png						1
@@ -51,7 +51,7 @@ fermented_drupe	Fermented Drupe		assets/NEW_SPRITES/fermented_drupe.png	1	1
 fermented_feather	Fermented Feather		assets/NEW_SPRITES/fermented_feather.png	1	1
 flame_potion	Flame Potion	Makes you feel warmer	assets/NEW_SPRITES/flame_potion.png						1
 flaming_water	Flaming Water		assets/NEW_SPRITES/flaming_water.png						1
-float_crystal	Float Crystal		assets/NEW_SPRITES/float_crystal.png			1
+float_crystal	Float Crystal		assets/NEW_SPRITES/float_crystal.png	1		1
 float_potion	Float Potion		assets/NEW_SPRITES/float_potion.png						1
 floaty_water	Floaty Water		assets/NEW_SPRITES/floaty_water.png						1
 flower	Flameflower	Warm to the touch, and it never stops flickering	assets/NEW_SPRITES/flower.png	1	1
@@ -66,10 +66,10 @@ glowing_brew	Glowing Brew	TODO	assets/NEW_SPRITES/glowing_brew.png						1
 glowing_flower	Glowing Flower	TODO	assets/sprites/items/missing_no.png	1	1
 godspeed_potion	Godspeed Potion	TODO	assets/NEW_SPRITES/godspeed_potion.png						1
 grassy_water	Grassy Water	TODO	assets/NEW_SPRITES/grassy_water.png						1
-haste_crystal	Haste Crystals	Fertilizer	assets/NEW_SPRITES/haste_crystal.png		1	1
+haste_crystal	Haste Crystals	Fertilizer	assets/NEW_SPRITES/haste_crystal.png	1	1	1
 haste_potion	Haste Potion	TODO	assets/NEW_SPRITES/haste_potion.png						1
 herculean_potion	Herculean Potion	TODO	assets/NEW_SPRITES/herculean_potion.png						1
-hot_flower_crystal	Glowing Flameflower Crystals	TODO	assets/NEW_SPRITES/hot_flower_crystal.png		1	1
+hot_flower_crystal	Glowing Flameflower Crystals	TODO	assets/NEW_SPRITES/hot_flower_crystal.png	1	1	1
 lichen	Lichen	Needed for base potion	assets/sprites/items/ingredients/lichen.png	1	1
 lichen_powder	Lichen Powder	Use it in brewing base potion	assets/sprites/items/ingredients/crushed_lichen.png		1	1
 mellow_drupe_brew	Mellow Drupe Brew		assets/NEW_SPRITES/mellow_drupe_brew.png						1
@@ -82,7 +82,7 @@ snowgem_dust	Snowgem Dust	cold!	assets/NEW_SPRITES/snowgem_dust.png		1	1
 spoiled_drupe	Spoiled Drupe		assets/NEW_SPRITES/spoiled_drupe.png	1	1
 spoiled_feather	Spoiled Feather	useless now	assets/NEW_SPRITES/spoiled_feather.png	1	1
 sticky_brew	Sticky Brew	ew, sticky	assets/NEW_SPRITES/sticky_brew.png						1
-strength_crystal	Strength Crystal	makes golems work harder	assets/NEW_SPRITES/strength_crystal.png		1	1
+strength_crystal	Strength Crystal	makes golems work harder	assets/NEW_SPRITES/strength_crystal.png	1	1	1
 strength_potion	Strength Potion	stronger	assets/NEW_SPRITES/strength_potion.png						1
 supergrassy_water	Very grassy water	TODO	assets/NEW_SPRITES/supergrassy_water.png						1
 sweet_brew	Sweet Brew	TODO	assets/NEW_SPRITES/sweet_brew.png						1

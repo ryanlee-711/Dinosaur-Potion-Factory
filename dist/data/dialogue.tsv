@@ -59,12 +59,14 @@ ice_elf	quest_done	Ahh... warmth. I had forgotten what it felt like.
 ice_elf	quest_done	A promise is a promise. Ask me anything about the Life Dew.
 ice_elf	after:What is the Life Dew?	It is life itself, gathered into a single drop of light.
 ice_elf	after:What is the Life Dew?	Brewed into the right elixir, it could rekindle even a dragon's dying fire.
-ice_elf	after:Where can I find it?	Higher in these peaks, past the frozen lake, there is a hollow where the snow never stops falling.
+ice_elf	after:Where can I find it?	In the middle of the frozen lake, east of here, there is a storm where the snow never stops falling.
 ice_elf	after:Where can I find it?	In its heart grows a single plant with a bulb full of light. Press it gently and it gives up its dew.
 ice_elf	after:Where can I find it?	Only one drop ever grows. Waste it, and it is gone for good.
-ice_elf	after:How do I get through the snowstorm?	That storm is no ordinary snow. Its cold would freeze you solid long before you reached the center.
-ice_elf	after:How do I get through the snowstorm?	You need a potion that holds both fire: flameflower to keep your blood warm.
-ice_elf	after:How do I get through the snowstorm?	Brew them together with the crystals from flameflowers.
+ice_elf	after:How do I get through the snowstorm?	That storm is no ordinary snow. A plain Warmth Potion won't stop its cold. You need Warmth II.
+ice_elf	after:How do I get through the snowstorm?	Brew four glowing flameflower crystals with an extended base potion. That makes an Extended Warmth Potion.
+ice_elf	after:How do I get through the snowstorm?	And the storm sits on open water. Drink a Float Potion to cross, and bring a second one for the way back.
+ice_elf	after:How do I make the elixir?	Brew the Life Dew with water into a Mystic Solution. Then add the four essences one at a time: earth, flow, breeze, and blaze.
+ice_elf	after:How do I make the elixir?	For the essences, crush crystals: strength for earth, haste for flow, float for breeze, glowing flameflower for blaze.
 
 minerguy	name	Steph the Miner
 minerguy	greet	hmmm... haven't seen you around here.
@@ -74,13 +76,13 @@ minerguy	ask:What is this place?	The lakeside forest. Path to the mine is blocke
 minerguy	ask:What is this place?	Meanwhile, I've spent my time appreciating those peculiar birds.
 minerguy	ask:Anything interesting?	Nothing as long as I'm stuck below.
 minerguy	ask:Have you heard the dragon?	O Certainly. It was its coughing that blocked the mine's entrance, after all.
-minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could have clear the debris from behind. 
+minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could have clear the debris from behind.
 minerguy	quest_offer	hmmm... aye. There is something I could use your help for.
 minerguy	quest_offer	See those birds flapping around? Turns out their feather are great for brewing.
 minerguy	quest_offer	If you get your hands on their feather danders, and brew it,\nthere's a potion that let ya float.
 minerguy	quest_offer	I will give you something useful, if you could give me one of those potion.
 minerguy	quest_accept	Great! (placeholder dialogue)
-minerguy	quest_decline	No rush. 
+minerguy	quest_decline	No rush.
 minerguy	quest_waiting	The bird runs fast, so you might wanna run faster to catch up.
 minerguy	quest_done	Oh, that's the stuff! Beautiful potion!
 minerguy	quest_done	Here's a secret. If you distill any potion, you get crystals. Some crystals have special effects.
@@ -147,3 +149,5 @@ dragon	quest7	Brew potions from flameflowers... But they are unpure in its raw f
 dragon	quest8	Thank you for all your hardworking... But to fully heal, bring me the final elixir of life...
 dragon	quest8	Elixir of Life must be brewed from the Dew of Life,\ncombined with the Essences of the four elements...
 dragon	quest8	You may ask around to learn where the Dew of Life might be...
+dragon	quest-1	*deep breath* ...My fire burns again. Thank you, little dwarf. The dragon is healed!
+dragon	quest-1	Thanks for playing Dinosaur Potion Factory!
