@@ -1,4 +1,4 @@
-1 0 3 0 0 0 30 water 15 null 0 null 0 null 0 null 0 null 0 rock 4 empty_bottle 1 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 220
+1 0 3 0 0 0 30 water 15 null 0 null 0 null 0 null 0 null 0 rock 4 empty_bottle 1 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 null 0 221
 15213 player 2184 844 0
 1995043365 pipe 2208 1312 0 0 0 0 null 0
 2464277274 pipe 2224 1312 0 0 0 0 null 0
@@ -116,7 +116,8 @@
 2745037658 chopping_stump 3168 1520
 40591760 lumberjack 3136 1552
 3704198039 lifedew_plant 3440 464 1
-3704198040 snowstorm 3392 416 8 7
+3704198040 waystone 3808 640 1
+3704198041 snowstorm 3392 416 8 7
 1000000001 rock_vein 1344 720 5
 1000000002 rock_vein 1376 720 5
 1000000003 copper_vein 1408 1360 5

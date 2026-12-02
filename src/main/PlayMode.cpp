@@ -492,6 +492,14 @@ void PlayMode::update(float elapsed)
 		input.flip.pressed = false;
 		input.flip.downs = 0;
 	}
+	if (keys[SDL_SCANCODE_Q])
+	{
+		input.drop_item.pressed = true;
+		input.drop_item.downs += 1;
+	} else {
+		input.drop_item.pressed = false;
+		input.drop_item.downs = 0;
+	}
 
 	if (keys[SDL_SCANCODE_BACKSLASH])
 	{
@@ -614,6 +622,21 @@ void PlayMode::update(float elapsed)
 		entity->update(input, elapsed, world);
 	}
 
+	if (input.drop_item.downs == 1 && hotbar_selected >= 0) {
+		// try drop item
+		item_id_t item_id = inventory.get_slot_id(hotbar_selected);
+		int item_count = inventory.get_slot_count(hotbar_selected);
+		if (item_id != "" && item_count > 0) {
+			inventory.set_slot(hotbar_selected, "", 0);
+			// spawn item
+			spawn_item(item_id, item_count, player.position);
+			if (auto ptr = dynamic_cast<ItemEntity *>(entities.back().get()); ptr) {
+				ptr->position += glm::vec2(player.facing) * 16.0f;
+				ptr->velocity = glm::vec2(player.facing) * 600.0f;
+			}
+		}
+	}
+
 	// Add entities spawned during the updates
 	for (auto &entity : spawned)
 	{
@@ -682,7 +705,8 @@ void PlayMode::update(float elapsed)
 		int req_idx = 0;
 		for (auto &record : quest.required_items)
 		{
-			if (inventory.count(record.first) >= record.second)
+			// Counting extended potions twice
+			if (inventory.count(record.first) + 2 * inventory.count("extended_" + record.first) >= record.second)
 			{
 				quest_goals_cleared[req_idx] = true;
 			}

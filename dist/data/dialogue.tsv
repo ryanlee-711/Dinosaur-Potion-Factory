@@ -65,8 +65,8 @@ ice_elf	after:Where can I find it?	Only one drop ever grows. Waste it, and it is
 ice_elf	after:How do I get through the snowstorm?	That storm is no ordinary snow. A plain Warmth Potion won't stop its cold. You need Warmth II.
 ice_elf	after:How do I get through the snowstorm?	Brew four glowing flameflower crystals with an extended base potion. That makes an Extended Warmth Potion.
 ice_elf	after:How do I get through the snowstorm?	And the storm sits on open water. Drink a Float Potion to cross, and bring a second one for the way back.
-ice_elf	after:How do I make the elixir?	Brew the Life Dew with water into a Mystic Solution. Then add the four essences one at a time: earth, flow, breeze, and blaze.
-ice_elf	after:How do I make the elixir?	For the essences, crush crystals: strength for earth, haste for flow, float for breeze, glowing flameflower for blaze.
+ice_elf	after:How do I make the elixir?	Brew the Life Dew with water into a Mystic Solution. Then brew in four crystals of each kind, one kind at a time: strength, haste, float, and warmth.
+ice_elf	after:How do I make the elixir?	The crystals come from boiling the matching potions down in a distiller. It doesn't always work, so bring plenty.
 
 minerguy	name	Steph the Miner
 minerguy	greet	hmmm... haven't seen you around here.
@@ -76,13 +76,13 @@ minerguy	ask:What is this place?	The lakeside forest. Path to the mine is blocke
 minerguy	ask:What is this place?	Meanwhile, I've spent my time appreciating those peculiar birds.
 minerguy	ask:Anything interesting?	Nothing as long as I'm stuck below.
 minerguy	ask:Have you heard the dragon?	O Certainly. It was its coughing that blocked the mine's entrance, after all.
-minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could have clear the debris from behind.
+minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could have clear the debris from behind. 
 minerguy	quest_offer	hmmm... aye. There is something I could use your help for.
 minerguy	quest_offer	See those birds flapping around? Turns out their feather are great for brewing.
 minerguy	quest_offer	If you get your hands on their feather danders, and brew it,\nthere's a potion that let ya float.
 minerguy	quest_offer	I will give you something useful, if you could give me one of those potion.
-minerguy	quest_accept	Great! (placeholder dialogue)
-minerguy	quest_decline	No rush.
+minerguy	quest_accept	Great! Thank you :-)
+minerguy	quest_decline	No rush. 
 minerguy	quest_waiting	The bird runs fast, so you might wanna run faster to catch up.
 minerguy	quest_done	Oh, that's the stuff! Beautiful potion!
 minerguy	quest_done	Here's a secret. If you distill any potion, you get crystals. Some crystals have special effects.
