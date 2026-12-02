@@ -251,8 +251,8 @@ static Load<MachineRegistry> machine_registry(LoadTagDefault,
             /* hitbox_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
             /* hitbox_rot_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
             /* draw_offset= */ glm::vec2{0.0f, -48.0f},
-            /* output_slot_begin= */ 2,
-            /* output_slot_end= */ 4,
+            /* output_slot_begin= */ 1, //(the empty bottles the altar gives back)
+            /* output_slot_end= */ 2,
             /* num_sprite_rows= */ 4,
             /* num_sprite_columns= */ 4,
             /* port_locs_in = */ MachineDef::PortLocs{
@@ -360,6 +360,14 @@ ParticlePreset const *Machine::break_hit_particles() const {
     return &Presets::RockChips;
 }
 
+// Which slots output number 'idx' of a recipe with 'outputs' outputs goes to. Machines with two outputs
+static std::pair< size_t, size_t > output_slots(MachineDef const &def, size_t idx, size_t outputs) {
+    if (outputs > 1 && def.output_slot_begin + outputs <= def.output_slot_end) {
+        return {def.output_slot_begin + idx, def.output_slot_begin + idx + 1};
+    }
+    return {def.output_slot_begin, def.output_slot_end};
+}
+
 void Machine::update(FrameInput const &input, float elapsed, World const &world) {
     shake_timer = std::max(0.0f, shake_timer - elapsed);
 
@@ -389,8 +397,10 @@ void Machine::update(FrameInput const &input, float elapsed, World const &world)
                 break;
             }
         }
-        for (ItemRecord const &item : current_recipe->items_out) {
-            if (inventory.space_for(item.first) < item.second) {
+        for (size_t idx = 0; idx < current_recipe->items_out.size(); ++idx) {
+            ItemRecord const &item = current_recipe->items_out[idx];
+            auto [begin, end] = output_slots(*def, idx, current_recipe->items_out.size());
+            if (inventory.space_for_in_slot_range(item.first, begin, end) < item.second) {
                 recipe_stale = true;
                 break;
             }
@@ -412,9 +422,11 @@ void Machine::update(FrameInput const &input, float elapsed, World const &world)
                     break;
                 }
             }
-            // check that there is space for outputs
-            for (ItemRecord const &item : recipe.items_out) {
-                if (inventory.space_for(item.first) < item.second) {
+            // check that there is space for outputs (in the output slots)
+            for (size_t idx = 0; idx < recipe.items_out.size(); ++idx) {
+                ItemRecord const &item = recipe.items_out[idx];
+                auto [begin, end] = output_slots(*def, idx, recipe.items_out.size());
+                if (inventory.space_for_in_slot_range(item.first, begin, end) < item.second) {
                     ok = false;
                     break;
                 }
@@ -451,7 +463,8 @@ void Machine::update(FrameInput const &input, float elapsed, World const &world)
             if (dice > current_recipe->probability &&
                 ((def->machine_type == "distiller" && idx == 0) || (def->machine_type == "fermenter" && idx == 0))) continue;
             ItemRecord const &item = current_recipe->items_out[idx];
-            inventory.add_to_slot_range(item.first, item.second, def->output_slot_begin, def->output_slot_end);
+            auto [begin, end] = output_slots(*def, idx, current_recipe->items_out.size());
+            inventory.add_to_slot_range(item.first, item.second, begin, end);
             if (world.made_items) world.made_items->insert(item.first);
         }
         current_recipe = nullptr;
