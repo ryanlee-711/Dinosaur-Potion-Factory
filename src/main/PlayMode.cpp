@@ -987,6 +987,8 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 		add_machine(entities, world_pos, "fermenter");
 	} else if (id == "distiller" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{2, 0})) {
 		add_machine(entities, world_pos, "distiller");
+	} else if (id == "altar" && check_tile_empty(glm::ivec2{0, -2}, glm::ivec2{2, 0})) {
+		add_machine(entities, world_pos, "altar"); //(smithed by the dragon; had no way to be placed)
 	} else if (id == "golem" && check_tile_empty(glm::ivec2{1, 0}, glm::ivec2{1, 0})) {
 		add_machine(entities, world_pos, "fuelbox");
 		uint32_t box_uid = entities.back()->uid;
@@ -1533,7 +1535,8 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 				glm::vec2 anchor(first.x, first.y - slot * 0.8f);
 				draw_text_line(ui_batch, message, anchor, glm::u8vec4(0xff, 0xff, 0xff, 0xff), static_cast<int>(slot * 0.4f));
 			}
-			else if (std::string sel_id = inventory.get_slot_id(hotbar_selected); !ui_slots.empty() && sel_id != "")
+			else if (std::string sel_id = inventory.get_slot_id(hotbar_selected); !ui_slots.empty() && sel_id != "" && !inventory_open)
+			// (held item's name over the hotbar; hidden while the inventory is open, where it would sit on the bag rows)
 			{
 				auto item = Item::get(sel_id);
 				std::string text = "";
@@ -1636,7 +1639,7 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			float x = std::floor(float(drawable_size.x) - text_h * 0.5f - text_px(text, text_h));
 			glm::vec3 anchor(x, y, 0.0f);
 
-			draw_text_line(ui_batch, text, anchor, glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size);
+			draw_text_outlined(ui_batch, text, glm::vec2(anchor), glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size, float(canvas.scale));
 			y += text_h * 1.4f;
 		}
 		ui_batch.end();
@@ -1673,6 +1676,38 @@ glm::vec2 PlayMode::draw_text_line(Sprites &sprites, std::string text, glm::vec2
 	sprites.draw_raw(tex, size, Rect{0, size_float.y, size_float.x, -size_float.y}, Rect{top_left.x, top_left.y, size_float.x, size_float.y}, tint);
 	text_textures.emplace_back(tex);
 
+	return size_float;
+}
+
+glm::vec2 PlayMode::draw_text_outlined(Sprites &sprites, std::string const &text, glm::vec2 top_left, glm::u8vec4 const &tint, int font_size, float thickness) {
+	if (text.empty()) return glm::vec2(0.0f);
+	auto const &buf = text_buffer.draw(text, font_size);
+	glm::uvec2 size{text_buffer.width, text_buffer.height};
+	glm::vec2 size_float(size);
+	if (size.x == 0 || size.y == 0) return size_float;
+
+	//one texture, drawn 9 times: black around (the outline), then the text itself on top
+	GLuint tex = 0;
+	glGenTextures(1, &tex);
+	glBindTexture(GL_TEXTURE_2D, tex);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8, static_cast<GLsizei>(size.x), static_cast<GLsizei>(size.y), 0, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glBindTexture(GL_TEXTURE_2D, 0);
+	text_textures.emplace_back(tex);
+
+	Rect const src{0, size_float.y, size_float.x, -size_float.y};
+	glm::u8vec4 const outline(0x00, 0x00, 0x00, tint.a);
+	for (int dy = -1; dy <= 1; ++dy) {
+		for (int dx = -1; dx <= 1; ++dx) {
+			if (dx == 0 && dy == 0) continue;
+			glm::vec2 at = top_left + glm::vec2(float(dx), float(dy)) * thickness;
+			sprites.draw_raw(tex, size, src, Rect{at.x, at.y, size_float.x, size_float.y}, outline);
+		}
+	}
+	sprites.draw_raw(tex, size, src, Rect{top_left.x, top_left.y, size_float.x, size_float.y}, tint);
 	return size_float;
 }
 
@@ -1847,10 +1882,9 @@ void PlayMode::draw_quest_ui(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	float x = std::floor(text_h * 0.5f);
 	float y = text_h * 0.5f; //top left (effects are drawn top right)
 
-	//one line of text with a drop shadow, then move down a line
+	//one line of text with a black outline (readable on snow and grass too), then move down a line
 	auto line = [&](std::string const &text, glm::u8vec4 color) {
-		glm::vec3 anchor(x, y, 0.0f);
-		draw_text_line(sprites, text, anchor, color, static_cast<int>(text_h));
+		draw_text_outlined(sprites, text, glm::vec2(x, y), color, static_cast<int>(text_h), float(canvas.scale));
 		y += text_h * 1.4f;
 	};
 	glm::u8vec4 const DONE(0xbf, 0xff, 0x90, 0xff), TODO(0xf0, 0xab, 0x90, 0xff);

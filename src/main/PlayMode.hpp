@@ -60,6 +60,8 @@ struct PlayMode : Mode {
 
 	//----- text rendering ------
 	glm::vec2 draw_text_line(Sprites &sprites, std::string text, glm::vec2 top_left, const glm::u8vec4& tint, int font_size = 36, bool do_cache=true);
+	// like draw_text_line, with a black outline 'thickness' pixels wide
+	glm::vec2 draw_text_outlined(Sprites &sprites, std::string const &text, glm::vec2 top_left, glm::u8vec4 const &tint, int font_size, float thickness);
 	glm::vec2 get_text_size(std::string const &text, int font_size = 48);
 	// width in pixels of 'text' drawn 'height' pixels tall (same font size draw_text_line gets)
 	float text_px(std::string const &text, float height);
