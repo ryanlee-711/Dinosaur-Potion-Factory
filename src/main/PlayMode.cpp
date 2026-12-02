@@ -31,6 +31,7 @@
 #include "../world/entities/Bridge.hpp"
 #include "../world/entities/Prop.hpp"
 #include "../world/entities/Snowstorm.hpp"
+#include "../world/Snow.hpp"
 #include "../world/Dialogue.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -40,6 +41,7 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <iostream>
 #include <sstream>
 #include <fstream>
 
@@ -125,37 +127,6 @@ void PlayMode::draw_item_stack(Sprites &sprites, DrawLines &lines, ItemRecord co
 	draw_text_line(sprites, text, anchor, glm::u8vec4(0xff, 0xff, 0xff, 0xff), font_size);
 }
 
-// Width of 'text' as DrawLines::draw_text would draw it at height 1 (same glyph lookup), for centering text.
-static float text_width(std::string const &text)
-{
-	float width = 0.0f;
-	size_t start = 0;
-	while (start < text.size())
-	{
-		size_t end = start;
-		uint32_t glyph = -1U;
-		while (end < text.size())
-		{
-			end += 1;
-			auto f = PathFont::font.glyph_map.find(text.substr(start, end - start));
-			if (f == PathFont::font.glyph_map.end())
-			{
-				end -= 1;
-				break;
-			}
-			glyph = f->second;
-		}
-		if (glyph == -1U)
-		{
-			end = start + 1;
-			width += 0.6f;
-		} // unknown character: drawn as a 0.6-wide box
-		else
-			width += PathFont::font.glyph_widths[glyph];
-		start = end;
-	}
-	return width;
-}
 
 // Background color of a slot, from its rule, so you can see what goes where.
 static glm::u8vec4 slot_color(Inventory::SlotRule const &rule)
@@ -450,6 +421,16 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 void PlayMode::update(float elapsed)
 {
 	hint_time += elapsed;
+
+	// peaks: snow keeps falling; the world dims a bit while you're up there with no warmth
+	weather_time += elapsed;
+	if (weather_time > 3600.0f) weather_time -= 3600.0f;
+	{
+		float target = 0.0f;
+		if (player.position.x >= Snow::LEFT && player.effect_level("warmth") == 0)
+			target = std::clamp((Snow::COLD_LINE + 50.0f - player.position.y) / 100.0f, 0.0f, 1.0f);
+		cold_dim += (target - cold_dim) * std::min(1.0f, elapsed * 2.0f);
+	}
 	if (hint_time > 100.0f * 3.14159265f)
 		hint_time -= 100.0f * 3.14159265f; // whole bob cycles, so no visible jump
 
@@ -989,6 +970,7 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 		if (auto ptr = dynamic_cast<Splitter *>(entities.back().get()); ptr)
 		{
 			ptr->rotation = static_cast<Splitter::Rotation>(variety % 4);
+			ptr->work_mode = Splitter::WorkMode::JOIN;
 		}
 	}
 	else if (id == "crossover")
@@ -997,6 +979,7 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 		if (auto ptr = dynamic_cast<Splitter *>(entities.back().get()); ptr)
 		{
 			ptr->rotation = static_cast<Splitter::Rotation>(variety % 4);
+			ptr->work_mode = Splitter::WorkMode::CROSSOVER;
 		}
 	}
 	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{3, 0}))
@@ -1264,6 +1247,9 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 		}
 	}
 	particles.draw(batch, false);
+
+	Snow::draw_snow(batch, view_min, view_max, weather_time);
+	Snow::draw_dim(batch, view_min, view_max, cold_dim);
 
 	//--- hint (see IHintable), over the closest thing only: the tool icon over things within tool reach (ore veins,
 	//    trees, big boulders), or the E key over what the dwarf is facing (forageables, small boulders). Faded while
@@ -1647,7 +1633,7 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			Effect const *effect = Effect::get(id);
 			std::string text = (effect ? effect->name : id) + roman_level(active.level) + ":  " + std::to_string(int(std::ceil(active.time_left))) + "s";
 			// right-aligned: start one text width (plus a margin) in from the right edge
-			float x = std::floor(float(drawable_size.x) - text_h * 0.5f - text_width(text) * text_h);
+			float x = std::floor(float(drawable_size.x) - text_h * 0.5f - text_px(text, text_h));
 			glm::vec3 anchor(x, y, 0.0f);
 
 			draw_text_line(ui_batch, text, anchor, glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size);
@@ -1693,6 +1679,17 @@ glm::vec2 PlayMode::draw_text_line(Sprites &sprites, std::string text, glm::vec2
 glm::vec2 PlayMode::get_text_size(std::string const &text, int font_size) {
 	text_buffer.draw(text, font_size);
 	return glm::vec2{text_buffer.width, text_buffer.height};
+}
+
+float PlayMode::text_px(std::string const &text, float height) {
+	if (text.empty()) return 0.0f;
+	return get_text_size(text, static_cast<int>(height)).x;
+}
+
+std::string PlayMode::option_label(std::string const &npc, std::string const &which, std::string const &fallback) {
+	std::string const key = "label:" + which;
+	auto const &lines = Dialogue::lines(npc, key);
+	return lines.empty() ? fallback : lines[0];
 }
 
 // =================== Recipe book ================= //
@@ -1785,7 +1782,7 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 		//--- name, shrunk if needed so it never runs into the sprite ---
 		std::string name = item ? item->name : potion;
 		float title_space = icon_rect.x - x - slot * 0.2f;
-		float title_h = std::min(slot * 0.55f, title_space / std::max(text_width(name), 0.01f));
+		float title_h = std::min(slot * 0.55f, title_space / std::max(text_px(name, 64.0f) / 64.0f, 0.01f));
 		text(name, x, page.y + pad + title_h, title_h, BOOK_INK);
 
 		//--- effects (from the consumables table) ---
@@ -1811,7 +1808,7 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 		float header_h = std::floor(body_h * 1.15f);
 		text("Ingredients", x, y, header_h, BOOK_INK);
 		float underline = std::max(1.0f, std::floor(slot / 16.0f));
-		sprites.fill_rect(Rect{x, y + std::floor(body_h * 0.25f), text_width("Ingredients") * header_h, underline}, BOOK_INK);
+		sprites.fill_rect(Rect{x, y + std::floor(body_h * 0.25f), text_px("Ingredients", header_h), underline}, BOOK_INK);
 		y += line;
 
 		float bullet = std::floor(body_h * 1.4f);
@@ -1839,7 +1836,7 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 	//--- page number, bottom center ---
 	std::string number = std::to_string(page_number);
 	float number_h = std::floor(body_h * 0.9f);
-	text(number, std::floor(page.x + (page.w - text_width(number) * number_h) * 0.5f), page.y + page.h - std::floor(pad * 0.6f), number_h, BOOK_FADED);
+	text(number, std::floor(page.x + (page.w - text_px(number, number_h)) * 0.5f), page.y + page.h - std::floor(pad * 0.6f), number_h, BOOK_FADED);
 }
 
 // =================== Quest UI ====================== //
@@ -1993,6 +1990,7 @@ void PlayMode::say(std::vector<std::string> const &pages, std::vector<DialogueOp
 	dialogue.shown_chars = 0.0f;
 	dialogue.options = std::move(options);
 	dialogue.option_rects.clear();
+	dialogue.trade_next = false;
 }
 
 std::vector<PlayMode::DialogueOption> PlayMode::dialogue_menu() const {
@@ -2033,7 +2031,7 @@ std::vector<PlayMode::DialogueOption> PlayMode::dialogue_menu() const {
 
 	if (quest) {
 		if (state == SideQuestState::NotStarted) {
-			options.push_back(DialogueOption{"Need a hand?", Action::QuestOffer});
+			options.push_back(DialogueOption{option_label(def.dialogue, "offer", "Need a hand?"), Action::QuestOffer});
 		} else if (state == SideQuestState::Active) {
 			//"Give Haste Potion" once you carry everything, otherwise ask about it
 			std::string items;
@@ -2070,8 +2068,20 @@ void PlayMode::dialogue_advance() {
 	} else if (dialogue.page + 1 < dialogue.pages.size()) {
 		dialogue.page += 1;
 		dialogue.shown_chars = 0.0f;
+	} else if (dialogue.trade_next) {
+		open_trade(); //the trade summary was read: on to the trade window
 	}
-	//(last page: wait for an option)
+	//(otherwise, last page: wait for an option)
+}
+
+void PlayMode::open_trade() {
+	auto *npc = dynamic_cast< Npc * >(dialogue.with);
+	close_dialogue();
+	if (npc == nullptr) return;
+	opened_inventory = &npc->trade_inventory();
+	opened_entity = npc;
+	inventory_open = true;
+	book_open = false;
 }
 
 void PlayMode::dialogue_choose(size_t index) {
@@ -2089,8 +2099,8 @@ void PlayMode::dialogue_choose(size_t index) {
 		break;
 	case Action::QuestOffer:
 		say(Dialogue::lines(who, "quest_offer"), std::vector<DialogueOption>{
-			DialogueOption{"Sure, I'll do it", Action::Accept},
-			DialogueOption{"Not right now", Action::Decline},
+			DialogueOption{option_label(who, "accept", "Sure, I'll do it"), Action::Accept},
+			DialogueOption{option_label(who, "decline", "Not right now"), Action::Decline},
 		});
 		break;
 	case Action::Accept:
@@ -2128,11 +2138,19 @@ void PlayMode::dialogue_choose(size_t index) {
 		break;
 	case Action::Trade:
 		if (npc) {
-			close_dialogue();
-			opened_inventory = &npc->trade_inventory();
-			opened_entity = npc;
-			inventory_open = true;
-			book_open = false;
+			//first a reminder of what the trade is ("Trade: 1 Lumber for 2 Planks."), then the trade window
+			NpcDef const &def = npc->definition();
+			auto item_name = [](item_id_t const &id) {
+				Item const *item = Item::get(id);
+				return item ? item->name : id;
+			};
+			std::string in = item_name(def.trade_in.first), out = item_name(def.trade_out.first);
+			std::string text = "Trade: " + std::to_string(def.trade_in.second) + " " + in
+				+ " for " + std::to_string(def.trade_out.second) + " " + out + ".";
+			if (def.trade_seconds > 0.0f) text += " Each trade takes " + std::to_string(int(std::ceil(def.trade_seconds))) + "s.";
+			text += " Put " + in + " in the left slot, then take " + out + " from the right slot.";
+			say(std::vector<std::string>{text}, {});
+			dialogue.trade_next = true;
 		}
 		break;
 	case Action::DragonMore: {
@@ -2170,8 +2188,9 @@ void PlayMode::close_dialogue() {
 	dialogue = DialogueBox{};
 }
 
-//Splits 'text' into lines no wider than 'max_width' (in text heights, see text_width). "\n" always breaks.
-static std::vector<std::string> wrap_text(std::string const &text, float max_width) {
+//Splits 'text' into lines no wider than 'max_width' pixels, measured by 'width_of'. "\n" always breaks.
+template< typename WidthOf >
+static std::vector<std::string> wrap_text(std::string const &text, float max_width, WidthOf const &width_of) {
 	std::vector<std::string> out;
 	std::stringstream paragraphs(text);
 	std::string paragraph;
@@ -2180,7 +2199,7 @@ static std::vector<std::string> wrap_text(std::string const &text, float max_wid
 		std::string word, current;
 		while (words >> word) {
 			std::string longer = current.empty() ? word : current + " " + word;
-			if (!current.empty() && false/*&& text_width(longer) > max_width*/) {
+			if (!current.empty() && width_of(longer) > max_width) {
 				out.push_back(current);
 				current = word;
 			} else {
@@ -2204,7 +2223,8 @@ void PlayMode::draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	float panel_w = std::floor(std::min(screen.x - 2.0f * slot, slot * 20.0f));
 	float inner_w = panel_w - 2.0f * pad;
 
-	std::vector<std::string> wrapped = wrap_text(dialogue.pages[dialogue.page], inner_w / text_h);
+	std::vector<std::string> wrapped = wrap_text(dialogue.pages[dialogue.page], inner_w,
+		[&](std::string const &str) { return text_px(str, text_h); });
 	bool show_options = dialogue_options_visible();
 
 	//options are buttons laid out left to right, wrapping onto more rows (keeps the box short so it
@@ -2215,11 +2235,11 @@ void PlayMode::draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	std::vector<Rect> buttons;
 	std::vector<std::string> labels;
 	float options_h = 0.0f;
-	if (show_options) {
+	if (show_options && !dialogue.options.empty()) { //(no options, e.g. the trade summary: no space for them)
 		float bx = 0.0f, by = 0.0f;
 		for (size_t i = 0; i < dialogue.options.size(); ++i) {
 			std::string label = std::to_string(i + 1) + ". " + dialogue.options[i].label;
-			float w = std::min(inner_w, std::ceil(text_width(label) * text_h) + 2.0f * button_pad);
+			float w = std::min(inner_w, std::ceil(text_px(label, text_h)) + 2.0f * button_pad);
 			if (bx > 0.0f && bx + w > inner_w) { //next row
 				bx = 0.0f;
 				by += button_h + gap;
@@ -2249,23 +2269,24 @@ void PlayMode::draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	float y = panel.y + pad;
 	text(dialogue.speaker, x, y, name_h, BOOK_RED);
 	if (!message.empty()) {
-		text(message, panel.x + panel.w - pad - text_width(message) * text_h, y, text_h, BOOK_FADED);
+		text(message, panel.x + panel.w - pad - text_px(message, text_h), y, text_h, BOOK_FADED);
 	}
-	y += std::floor(line_h * 0.4f);
+	y += name_h + std::floor(line_h * 0.4f);
 
-	//the page, typed out so far
+	//the page, typed out so far (text is drawn from its top-left corner, centered in its row)
 	size_t budget = size_t(dialogue.shown_chars);
 	for (std::string const &row : wrapped) {
+		float row_top = y;
 		y += line_h;
 		if (budget == 0) continue;
 		std::string shown = row.substr(0, std::min(budget, row.size()));
 		budget -= std::min(budget, row.size() + 1); //+1 for the space or line break it was wrapped at
-		text(shown, x, y - (line_h - text_h) * 0.5f, text_h, BOOK_INK);
+		text(shown, x, std::floor(row_top + (line_h - text_h) * 0.5f), text_h, BOOK_INK);
 	}
 
 	//options, or a blinking arrow when there's another page
 	dialogue.option_rects.clear();
-	if (show_options) {
+	if (show_options && !dialogue.options.empty()) {
 		float mx, my;
 		SDL_GetMouseState(&mx, &my);
 		glm::vec2 mouse = glm::vec2(mx, my) * window_scale;
@@ -2277,9 +2298,10 @@ void PlayMode::draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 			bool hovered = r.contains(mouse);
 			sprites.fill_rect(r, hovered ? BOOK_FADED : BOOK_SPINE);
 			sprites.fill_rect(Rect{r.x + edge, r.y + edge, r.w - 2.0f * edge, r.h - 2.0f * edge}, hovered ? BOOK_SPINE : BOOK_PAPER);
-			text(labels[i], r.x + button_pad, r.y + (r.h) * 0.5f - edge, text_h, BOOK_INK);
+			text(labels[i], r.x + button_pad, std::floor(r.y + (r.h - text_h) * 0.5f), text_h, BOOK_INK);
 		}
-	} else if (dialogue.shown_chars >= float(dialogue.pages[dialogue.page].size()) && std::fmod(hint_time, 1.0f) < 0.6f) {
+	} else if (dialogue.shown_chars >= float(dialogue.pages[dialogue.page].size()) && std::fmod(hint_time, 1.0f) < 0.6f
+	           && (dialogue.page + 1 < dialogue.pages.size() || dialogue.trade_next)) {
 		//little down-pointing triangle in the bottom right corner
 		float a = std::floor(text_h * 0.7f);
 		float ax = panel.x + panel.w - pad - a, ay = panel.y + panel.h - pad - a * 0.6f;
@@ -2752,6 +2774,16 @@ void PlayMode::load()
 					bridge->repair();
 				}
 			}
+		} else if (entity_type == "splitter") {
+			// (splitter / joiner / crossover). Saves from before 2026-12-01 wrote no position: those can't be placed, skip them
+			std::istringstream count_tokens(line);
+			size_t tokens = 0;
+			for (std::string token; count_tokens >> token; ) ++tokens;
+			if (tokens < 2 + 4 + 2 * 2) {
+				std::cout << "Skipping an old splitter save line (it has no position): " << line << std::endl;
+				continue;
+			}
+			add_entity<Splitter>(entities, glm::vec2{0.0f, 0.0f}, uid); //load() sets position, rotation and mode
 		} else if (entity_type == "snowstorm") {
 			add_entity<Snowstorm>(entities, glm::vec2{0.0f, 0.0f}, uid); //load() sets position and size
 		} else if (entity_type == "woodpile" || entity_type == "chopping_stump") {

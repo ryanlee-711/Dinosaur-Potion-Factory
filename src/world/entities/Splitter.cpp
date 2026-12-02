@@ -199,7 +199,8 @@ std::string Splitter::save() const {
     std::ostringstream ss;
     ss << uid;
     ss << ' ' << "splitter";
-    ss << ' ' << static_cast<int>(rotation);
+    ss << ' ' << position.x << ' ' << position.y;
+    ss << ' ' << static_cast<int>(rotation) << ' ' << static_cast<int>(work_mode);
     for (int idx = 0; idx < int(inventory.size()); ++idx) {
         item_id_t item_id = inventory.get_slot_id(idx);
         int count = inventory.get_slot_count(idx);
@@ -214,7 +215,7 @@ void Splitter::load(std::string line) {
 
     /**
      * Store Format:
-     *   <uid> <pos.x> <pos.y> [IN] [OUT] [Inventory]
+     *   <uid> splitter <pos.x> <pos.y> <rotation> <mode: 0 split, 1 join, 2 crossover> [slot id count] x2
      */
     uint32_t read_uid;
     std::string entity_type;
@@ -226,11 +227,12 @@ void Splitter::load(std::string line) {
         throw std::runtime_error{"Loaded data mismatches the entity's UID!"};
     }
 
-    int rot;
-    if (!(ss >> position.x >> position.y >> rot)) {
-        throw std::runtime_error{"Didn't read position / rot"};
+    int rot, mode;
+    if (!(ss >> position.x >> position.y >> rot >> mode)) {
+        throw std::runtime_error{"Didn't read position / rotation / mode"};
     }
     rotation = static_cast<Rotation>(rot);
+    work_mode = static_cast<WorkMode>(mode);
 
     for (int idx = 0; idx < int(inventory.size()); ++idx) {
         item_id_t item_id;

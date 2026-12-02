@@ -61,6 +61,10 @@ struct PlayMode : Mode {
 	//----- text rendering ------
 	glm::vec2 draw_text_line(Sprites &sprites, std::string text, glm::vec2 top_left, const glm::u8vec4& tint, int font_size = 36, bool do_cache=true);
 	glm::vec2 get_text_size(std::string const &text, int font_size = 48);
+	// width in pixels of 'text' drawn 'height' pixels tall (same font size draw_text_line gets)
+	float text_px(std::string const &text, float height);
+	// an npc's button text from dialogue.tsv ("label:offer", "label:accept", "label:decline"), or 'fallback'
+	static std::string option_label(std::string const &npc, std::string const &which, std::string const &fallback);
 
 	void draw_item_stack(Sprites &sprites, DrawLines &lines, ItemRecord const &record, Rect const &rect);
 
@@ -134,11 +138,13 @@ struct PlayMode : Mode {
 		std::vector<DialogueOption> options;
 		std::vector<Rect> option_rects;     // where each option was drawn last frame (drawable pixels), for clicks
 		Rect panel_rect;
+		bool trade_next = false;            // going on from the last page opens the npc's trade window (after "Trade")
 	} dialogue;
 	void open_dialogue(Entity *entity);                 // start talking to an npc / the dragon
 	void say(std::vector<std::string> const &pages, std::vector<DialogueOption> options);
 	std::vector<DialogueOption> dialogue_menu() const;  // the usual options for whoever we're talking to
 	bool dialogue_options_visible() const;              // on the last page and done typing
+	void open_trade();                                  // closes the dialogue box and opens the npc's trade slots
 	void dialogue_advance();                            // click / E: finish typing, or go to the next page
 	void dialogue_choose(size_t index);
 	void close_dialogue();
@@ -200,6 +206,10 @@ struct PlayMode : Mode {
 	//short message from the last interaction ("Your bag is full"), shown for a few seconds:
 	std::string message;
 	float message_timer = 0.0f;
+
+	// Snow in peaks
+	float weather_time = 0.0f; // seconds, for the falling snow
+	float cold_dim = 0.0f;     // 0..1, eases toward 1 while you're in the peaks with no warmth
 
 	// where the dwarf goes back to if Warmth II runs out inside a snowstorm
 	// Updated every frame the dwarf is outside every storm; starts at home (same spot as the backslash key).
