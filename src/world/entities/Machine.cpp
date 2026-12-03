@@ -171,16 +171,16 @@ static Load<MachineRegistry> machine_registry(
             /* num_sprite_rows= */ 4,
             /* num_sprite_columns= */ 1,
             /* port_locs_in = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}, {ivec2{0, 0}, ivec2{0, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}, {ivec2{0, 0}, ivec2{0, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{3, -1}, ivec2{4, -1}}, {ivec2{3, 0}, ivec2{3, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{3, -1}, ivec2{4, -1}}, {ivec2{3, 0}, ivec2{3, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{3, 0}, ivec2{4, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{3, 0}, ivec2{4, 0}}},
             },
             /* port_locs_out = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{3, 0}, ivec2{4, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{3, 0}, ivec2{4, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{3, -1}, ivec2{4, -1}}, {ivec2{3, 0}, ivec2{3, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{3, -1}, ivec2{4, -1}}, {ivec2{3, 0}, ivec2{3, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}, {ivec2{0, 0}, ivec2{0, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}, {ivec2{0, 0}, ivec2{0, 1}}},
             },
             /* storage = */ false,
             /* sound_name = */ "machine.distiller.opus"});
@@ -189,24 +189,26 @@ static Load<MachineRegistry> machine_registry(
             /* machine_type= */ "fermenter",
             /* texture= */ fermenter_texture,
             /* draw_rect= */ Rect{0.0f, 0.0f, 48.0f, 64.0f},
-            /* hitbox_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
-            /* hitbox_rot_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
+            /* hitbox_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
+            /* hitbox_rot_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
             /* draw_offset= */ glm::vec2{0.0f, -48.0f},
             /* output_slot_begin= */ 2,
             /* output_slot_end= */ 4,
-            /* num_sprite_rows= */ 1,
+            /* num_sprite_rows= */ 4, // east/west use rows 0/2
             /* num_sprite_columns= */ 4,
+            // Two side ports per direction, at sprite rows 16-31 and 48-63.
+            // North/south entries alias east/west for the four-direction table.
             /* port_locs_in = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -2}, ivec2{-1, -2}}, {ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -2}, ivec2{-1, -2}}, {ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -2}, ivec2{3, -2}}, {ivec2{2, 0}, ivec2{3, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -2}, ivec2{3, -2}}, {ivec2{2, 0}, ivec2{3, 0}}},
             },
             /* port_locs_out = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -2}, ivec2{3, -2}}, {ivec2{2, 0}, ivec2{3, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -2}, ivec2{3, -2}}, {ivec2{2, 0}, ivec2{3, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -2}, ivec2{-1, -2}}, {ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -2}, ivec2{-1, -2}}, {ivec2{0, 0}, ivec2{-1, 0}}},
             },
             /* storage = */ false,
             /* sound_name = */ "machine.fermenter.opus"});
@@ -310,6 +312,10 @@ Machine::Machine() : inventory(3) {}
 Machine::Machine(size_t inventory_size, item_id_t machine_type, int rot) : inventory(inventory_size)
 {
     rotation = static_cast<Rotation>(rot % 4);
+    if (machine_type == "fermenter")
+    {
+        rotation = rotation == WEST || rotation == SOUTH ? WEST : EAST;
+    }
     if (def = MachineDef::get(machine_type); def == nullptr)
     {
         throw std::runtime_error("Machine Not implemented! " + machine_type);
@@ -512,9 +518,12 @@ void Machine::update(FrameInput const &input, float elapsed, World const &world)
     }
     else if (def->machine_type == "altar")
     {
-        // whatever is offered disappears; potions leave their empty bottles behind
+        // whatever is offered disappears; potions leave their empty bottles behind.
+        // Except the elixir's ingredients: there is only one Life Dew, so those just sit there until taken back.
         item_id_t offered = inventory.get_slot_id(0);
-        if (offered != "")
+        static char const *const keep[] = {"life_dew", "mystic_solution", "cocktail_1", "cocktail_2", "cocktail_3", "elixir"};
+        bool kept = std::find(std::begin(keep), std::end(keep), offered) != std::end(keep);
+        if (offered != "" && !kept)
         {
             Item const *item = Item::get(offered);
             if (item != nullptr && item->has_tag(ItemTag::Potion))

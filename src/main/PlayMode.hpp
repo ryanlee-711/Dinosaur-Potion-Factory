@@ -109,7 +109,7 @@ struct PlayMode : Mode
 	static constexpr float SNEEZE_SECONDS = 2.2f;
 	static constexpr float SNEEZE_SHAKE_SECONDS = 0.8f;
 	float intro_time = 0.0f;
-	float next_sneeze = 1.5f;
+	float next_sneeze = 2.2f;
 	float sneeze_timer = 0.0f;								 // counts down while a sneeze plays
 	glm::vec2 last_view_min = glm::vec2(0.0f); // world pixel at the canvas's top-left last frame (for UI over the world)
 
@@ -166,7 +166,8 @@ struct PlayMode : Mode
 			DragonMore,
 			Smith,
 			Bye,
-			GoHome
+			GoHome,
+			Ending
 		};
 		std::string label;
 		Action action;
@@ -184,7 +185,8 @@ struct PlayMode : Mode
 		std::vector<DialogueOption> options;
 		std::vector<Rect> option_rects; // where each option was drawn last frame (drawable pixels), for clicks
 		Rect panel_rect;
-		bool trade_next = false; // going on from the last page opens the npc's trade window (after "Trade")
+		bool trade_next = false;	// going on from the last page opens the npc's trade window (after "Trade")
+		bool ending_next = false; // going on from (or closing) the last page starts the ending (the elixir was delivered)
 	} dialogue;
 	void open_dialogue(Entity *entity); // start talking to an npc / the dragon
 	void say(std::vector<std::string> const &pages, std::vector<DialogueOption> options);
@@ -195,6 +197,15 @@ struct PlayMode : Mode
 	void dialogue_choose(size_t index);
 	void close_dialogue();
 	void draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 drawable_size, float slot);
+
+	// ----- the ending:
+	//       then "Thank you for playing". Any key (released) goes back to the game; the dragon can show it again. -----
+	float ending_time = -1.0f; // seconds into the ending; < 0 while it isn't playing
+	float ending_leave = -1.0f;
+	static constexpr float ENDING_PROMPT_AT = 8.0f; // "press E to keep playing" shows (and works) from here
+	static constexpr float ENDING_LEAVE_SECONDS = 1.0f;
+	void start_ending();
+	void draw_ending(Sprites &sprites, glm::uvec2 drawable_size);
 
 	//----- inventory -----
 	static constexpr size_t HOTBAR_SLOTS = 10; // Number of slots in the hotbar

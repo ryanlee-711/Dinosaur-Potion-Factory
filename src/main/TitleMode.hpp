@@ -16,6 +16,7 @@ class TitleMode : public Mode
 public:
 	TitleMode();
 	bool handle_event(SDL_Event const &event, glm::uvec2 const &window_size) override;
+	void update(float elapsed) override;
 	void draw(glm::uvec2 const &drawable_size) override;
 
 private:
@@ -33,5 +34,6 @@ private:
 	std::shared_ptr<Music> music;
 	bool has_save = false;
 	bool confirm_new_game = false;
+	float start_fade = 0.0f;
 	std::string message;
 };

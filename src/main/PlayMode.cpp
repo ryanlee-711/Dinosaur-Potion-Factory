@@ -105,6 +105,11 @@ static Load<Texture> quest_marker_texture(LoadTagDefault, []() -> Texture const 
 																						return new Texture(data_path("assets/test/quest_marker.png")); // 7x13 "!" over npcs with something new to say
 																					});
 
+static Load<Texture> ending_dragon_texture(LoadTagDefault, []() -> Texture const *
+																					 {
+																						 return new Texture(data_path("assets/sprites/dragon.png")); // 256x256: the healed dragon, wings spread, on black (for the ending)
+																					 });
+
 static Load<Texture> missing_texture(LoadTagDefault, []() -> Texture const *
 																		 { return new Texture(data_path("assets/sprites/items/missing_no.png")); });
 
@@ -222,7 +227,7 @@ PlayMode::PlayMode(bool new_game, std::shared_ptr<Music> music_)
 						2});
 
 	quests.emplace_back(
-			Quest{"Use pickaxe to break & pick up furnace.",
+			Quest{"Use pickaxe to break & pick up furnace. (HOLD left mouse button to break)",
 						std::vector<ItemRecord>{ItemRecord{"pickaxe", 1}, ItemRecord{"furnace", 1}},
 						3});
 
@@ -332,6 +337,16 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 		show_debug = !show_debug;
 		return true;
 	}
+	//----- the ending takes every key and click. Once the prompt shows, letting go of a key / the mouse
+	//      goes back to the game (on release, so the same E press doesn't talk to the dragon again) -----
+	if (ending_time >= 0.0f)
+	{
+		bool released = evt.type == SDL_EVENT_KEY_UP || evt.type == SDL_EVENT_MOUSE_BUTTON_UP;
+		if (released && ending_leave < 0.0f && ending_time >= ENDING_PROMPT_AT)
+			ending_leave = 0.0f;
+		return true;
+	}
+
 	//----- dialogue box: it takes the mouse and keys while it's open -----
 	if (dialogue.open)
 	{
@@ -356,7 +371,12 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 				return true;
 			}
 			if (key == SDLK_TAB || key == SDLK_J)
+			{
+				bool ending = dialogue.ending_next;
 				close_dialogue(); // then open the inventory / book as usual below
+				if (ending)
+					return true; //(the ending started instead)
+			}
 		}
 		if (evt.type == SDL_EVENT_MOUSE_BUTTON_DOWN && evt.button.button == SDL_BUTTON_LEFT)
 		{
@@ -489,6 +509,22 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 void PlayMode::update(float elapsed)
 {
 	hint_time += elapsed;
+
+	// the ending: the world waits while it plays
+	if (ending_time >= 0.0f)
+	{
+		ending_time += elapsed;
+		if (ending_leave >= 0.0f)
+		{
+			ending_leave += elapsed;
+			if (ending_leave >= ENDING_LEAVE_SECONDS)
+			{
+				ending_time = -1.0f;
+				ending_leave = -1.0f;
+			}
+		}
+		return;
+	}
 
 	arrow_refresh -= elapsed;
 	if (arrow_refresh <= 0.0f)
@@ -1108,7 +1144,7 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos)
 			ptr->work_mode = Splitter::WorkMode::CROSSOVER;
 		}
 	}
-	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{2, 0})) //(3x2: barrel sprite)
+	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -2}, glm::ivec2{2, 0})) //(3x3: includes the upper side ports)
 	{
 		add_machine(entities, world_pos, "fermenter");
 	}
@@ -1613,7 +1649,8 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			else if (auto def = MachineDef::get(preview_id))
 			{
 				Rect rect = def->texture_rect;
-				rect.y += def->texture_rect.h * ((variety % 4) % def->num_sprite_rows);
+				int rotation = preview_id == "fermenter" ? (variety % 2) * 2 : variety % 4;
+				rect.y += def->texture_rect.h * (rotation % def->num_sprite_rows);
 				batch.draw(*def->texture, rect, Tilemap::tile_topleft(hovered_coord) + def->draw_offset, glm::u8vec4{0xff, 0xff, 0xff, 0x40});
 			}
 			else if (inventory.get_slot_id(hotbar_selected) == "pipe")
@@ -1830,6 +1867,15 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			draw_text_outlined(ui_batch, text, glm::vec2(anchor), glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size, float(canvas.scale));
 			y += text_h * 1.4f;
 		}
+		ui_batch.end();
+	}
+
+	//--- the ending, over everything ---
+	if (ending_time >= 0.0f)
+	{
+		glm::mat4 screen_to_clip = glm::ortho(0.0f, float(drawable_size.x), float(drawable_size.y), 0.0f);
+		ui_batch.begin(screen_to_clip);
+		draw_ending(ui_batch, drawable_size);
 		ui_batch.end();
 	}
 
@@ -2126,11 +2172,13 @@ void PlayMode::draw_quest_ui(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	};
 	glm::u8vec4 const DONE(0xbf, 0xff, 0x90, 0xff), TODO(0xf0, 0xab, 0x90, 0xff);
 	//"[ X ] Haste Potion  1/1"
-	auto goal = [&](ItemRecord const &record, bool done)
+	//(delivery quests count an enhanced potion as two, like the dragon does when you turn them in)
+	auto goal = [&](ItemRecord const &record, bool done, bool enhanced_twice = false)
 	{
 		Item const *item = Item::get(record.first);
 		std::string name = item ? item->name : record.first;
-		int have = done ? record.second : std::min(inventory.count(record.first), record.second);
+		int held = enhanced_twice ? quest_item_count(record.first) : inventory.count(record.first);
+		int have = done ? record.second : std::min(held, record.second);
 		line(std::string(done ? "[ X ] " : "[   ] ") + name + "  " + std::to_string(have) + "/" + std::to_string(record.second), done ? DONE : TODO);
 	};
 
@@ -2148,7 +2196,7 @@ void PlayMode::draw_quest_ui(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 			req_idx++;
 			if (Item::get(record.first) == nullptr)
 				continue;
-			goal(record, quest_goals_cleared[req_idx]);
+			goal(record, quest_goals_cleared[req_idx], quests[active_quest].take_items);
 		}
 		if (main_quest_ready())
 			line("Talk to the dragon", DONE);
@@ -2443,6 +2491,87 @@ void PlayMode::draw_sneeze(Sprites &sprites, glm::uvec2 drawable_size, float slo
 	draw_text_outlined(sprites, text, glm::floor(at - glm::vec2(w * 0.5f, size)), glm::u8vec4(0xff, 0xff, 0xff, alpha), int(size), std::max(1.0f, px));
 }
 
+// =================== The ending ====================== //
+
+void PlayMode::start_ending()
+{
+	close_container();
+	inventory_open = false;
+	book_open = false;
+	ending_time = 0.0f;
+	ending_leave = -1.0f;
+	save(); //(the elixir quest is done: keep that even if the game is closed during the ending)
+}
+
+void PlayMode::draw_ending(Sprites &sprites, glm::uvec2 drawable_size)
+{
+	float t = ending_time;
+	glm::vec2 screen(drawable_size);
+	float px = float(canvas.scale);
+	float slot = 16.0f * px;
+	// everything fades out together when going back to the game
+	float leave = ending_leave >= 0.0f ? std::clamp(1.0f - ending_leave / ENDING_LEAVE_SECONDS, 0.0f, 1.0f) : 1.0f;
+	auto fade_in = [&](float start, float seconds)
+	{ return std::clamp((t - start) / seconds, 0.0f, 1.0f) * leave; };
+	auto alpha = [](float a)
+	{ return uint8_t(std::round(255.0f * std::clamp(a, 0.0f, 1.0f))); };
+
+	// 1. the world fades to black
+	sprites.fill_rect(Rect{0.0f, 0.0f, screen.x, screen.y}, glm::u8vec4(0, 0, 0, alpha(fade_in(0.0f, 1.5f))));
+
+	// 2. the healed dragon, wings spread (the art's own background is black). Whole-pixel scale, breathing gently
+	Rect src{0.0f, 16.0f, 256.0f, 160.0f}; //(the dragon fills rows 21-173 of the 256x256 image)
+	float scale = std::max(1.0f, std::floor(std::min(screen.x * 0.8f / src.w, screen.y * 0.48f / src.h)));
+	glm::vec2 size = glm::vec2(src.w, src.h) * scale;
+	float breathe = std::round(std::sin(std::max(0.0f, t - 1.5f) * 1.6f)) * scale; // one art pixel up and down
+	glm::vec2 top_left = glm::floor(glm::vec2((screen.x - size.x) * 0.5f, screen.y * 0.06f + breathe));
+	float art = fade_in(1.5f, 1.5f);
+
+	// embers rising behind it (its fire burns again)
+	if (art > 0.0f)
+	{
+		float ember = std::max(1.0f, std::floor(px));
+		for (int i = 0; i < 48; ++i)
+		{
+			float h1 = std::fmod(std::sin(float(i) * 12.9898f) * 43758.5453f, 1.0f);
+			h1 = std::abs(h1);
+			float h2 = std::fmod(std::sin(float(i) * 78.233f) * 12345.6789f, 1.0f);
+			h2 = std::abs(h2);
+			float speed = screen.y * (0.05f + 0.07f * h2);
+			float y = screen.y - std::fmod((t - 1.5f) * speed + h2 * screen.y, screen.y * 1.05f);
+			float x = top_left.x + size.x * (0.05f + 0.9f * h1) + std::sin(t * (0.8f + h2) + float(i)) * slot * 0.3f;
+			float life = std::clamp(y / screen.y, 0.0f, 1.0f); // dimmer as they rise
+			glm::u8vec4 color = (i % 3 == 0) ? glm::u8vec4(0xff, 0xc8, 0x40, 0) : glm::u8vec4(0xff, 0x60, 0x10, 0);
+			color.a = alpha(art * life * 0.9f);
+			sprites.fill_rect(Rect{std::floor(x), std::floor(y), ember * (i % 4 == 0 ? 2.0f : 1.0f), ember * (i % 4 == 0 ? 2.0f : 1.0f)}, color);
+		}
+	}
+	sprites.draw(*ending_dragon_texture, src, Rect{top_left.x, top_left.y, size.x, size.y}, glm::u8vec4(0xff, 0xff, 0xff, alpha(art)));
+
+	// 3. the words, one after another, centered under the dragon
+	float y = top_left.y + size.y + slot * 0.6f;
+	auto line = [&](std::string const &text, float text_h, glm::u8vec4 color, float a)
+	{
+		text_h = std::floor(text_h);
+		if (a > 0.0f)
+		{
+			color.a = alpha(a);
+			float w = text_px(text, text_h);
+			draw_text_outlined(sprites, text, glm::floor(glm::vec2((screen.x - w) * 0.5f, y)), color, int(text_h), std::max(1.0f, px * 0.75f));
+		}
+		y += text_h * 1.35f;
+	};
+	line("The dragon is healed!", slot * 0.75f, glm::u8vec4(0xff, 0xb8, 0x50, 0xff), fade_in(3.5f, 1.0f));
+	y += slot * 0.35f;
+	line("Thank you for playing", slot * 1.2f, glm::u8vec4(0xff, 0xff, 0xff, 0xff), fade_in(5.0f, 1.0f));
+	line("Dinosaur Potion Factory", slot * 0.85f, glm::u8vec4(0xff, 0x80, 0x30, 0xff), fade_in(5.8f, 1.0f));
+	y += slot * 0.5f;
+	if (t >= ENDING_PROMPT_AT && ending_leave < 0.0f && std::fmod(t - ENDING_PROMPT_AT, 1.4f) < 1.0f)
+	{
+		line("Press any key to keep playing", slot * 0.5f, glm::u8vec4(0x90, 0x90, 0x90, 0xff), fade_in(ENDING_PROMPT_AT, 0.5f));
+	}
+}
+
 int PlayMode::quest_item_count(item_id_t const &id) const
 {
 	return inventory.count(id) + 2 * inventory.count("extended_" + id);
@@ -2543,7 +2672,18 @@ void PlayMode::open_dialogue(Entity *entity)
 			say(Dialogue::lines("dragon", "intro"), dialogue_menu());
 			return;
 		}
+		int quest_before = active_quest;
 		clear_quest();
+		if (quest_before >= 0 && active_quest < 0)
+		{
+			// the elixir: the dragon is healed. Its last words, then the ending
+			auto pages = Dialogue::lines("dragon", "ending");
+			if (pages.empty())
+				pages = Dialogue::lines("dragon", "quest-1");
+			say(pages, {});
+			dialogue.ending_next = true;
+			return;
+		}
 		auto const &hints = Dialogue::lines("dragon", "quest" + std::to_string(active_quest));
 		say(std::vector<std::string>{hints.empty() ? std::string("...") : hints[0]}, dialogue_menu());
 	}
@@ -2575,6 +2715,8 @@ std::vector<PlayMode::DialogueOption> PlayMode::dialogue_menu() const
 	{
 		options.push_back(DialogueOption{"Tell me more", Action::DragonMore});
 		options.push_back(DialogueOption{"Smith something", Action::Smith});
+		if (active_quest < 0)
+			options.push_back(DialogueOption{"See the ending again", Action::Ending});
 		options.push_back(DialogueOption{"Bye", Action::Bye});
 		return options;
 	}
@@ -2669,6 +2811,10 @@ void PlayMode::dialogue_advance()
 	else if (dialogue.trade_next)
 	{
 		open_trade(); // the trade summary was read: on to the trade window
+	}
+	else if (dialogue.ending_next)
+	{
+		close_dialogue(); //(starts the ending)
 	}
 	//(otherwise, last page: wait for an option)
 }
@@ -2800,12 +2946,19 @@ void PlayMode::dialogue_choose(size_t index)
 	case Action::Bye:
 		close_dialogue();
 		break;
+	case Action::Ending:
+		close_dialogue();
+		start_ending();
+		break;
 	}
 }
 
 void PlayMode::close_dialogue()
 {
+	bool ending = dialogue.ending_next;
 	dialogue = DialogueBox{};
+	if (ending)
+		start_ending(); //(however the dragon's last words are closed)
 }
 
 // Splits 'text' into lines no wider than 'max_width' pixels, measured by 'width_of'. "\n" always breaks.
@@ -2939,7 +3092,7 @@ void PlayMode::draw_dialogue(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 			text(labels[i], r.x + button_pad, std::floor(r.y + (r.h - text_h) * 0.5f), text_h, BOOK_INK);
 		}
 	}
-	else if (dialogue.shown_chars >= float(dialogue.pages[dialogue.page].size()) && std::fmod(hint_time, 1.0f) < 0.6f && (dialogue.page + 1 < dialogue.pages.size() || dialogue.trade_next))
+	else if (dialogue.shown_chars >= float(dialogue.pages[dialogue.page].size()) && std::fmod(hint_time, 1.0f) < 0.6f && (dialogue.page + 1 < dialogue.pages.size() || dialogue.trade_next || dialogue.ending_next))
 	{
 		// little down-pointing triangle in the bottom right corner
 		float a = std::floor(text_h * 0.7f);
@@ -3211,7 +3364,8 @@ void PlayMode::add_machine(std::vector<std::unique_ptr<Entity>> &list, glm::vec2
 	else if (machine_type == "fermenter")
 		inventory_size = 4;
 
-	list.push_back(std::make_unique<Machine>(inventory_size, machine_type, variety % 4));
+	int rotation = machine_type == "fermenter" ? (variety % 2) * 2 : variety % 4;
+	list.push_back(std::make_unique<Machine>(inventory_size, machine_type, rotation));
 	list.back()->position = position;
 	if (uid != 0)
 	{
@@ -3626,6 +3780,25 @@ void PlayMode::load(char const *path)
 	if (!loaded_player)
 		throw std::runtime_error("Save has no player");
 	Entity::reset_uid_counter(largest_uid);
+
+	// Older saves can store unlocked recipes in a trailing made record.
+	while (std::getline(fs, line))
+	{
+		std::istringstream ss(line);
+		std::string tag;
+		if (!(ss >> tag) || tag != "made")
+			continue;
+		size_t count = 0;
+		ss >> count;
+		for (size_t idx = 0; idx < count; ++idx)
+		{
+			item_id_t id;
+			if (!(ss >> id))
+				break;
+			if (Item::get(id))
+				made_items.insert(id);
+		}
+	}
 
 	rebuild_coord_to_entities();
 	rebuild_uid_to_entities();

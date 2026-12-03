@@ -43,7 +43,6 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("drupe_brew", { {"speed", 30.0f, 1} });
 
 	// ---- cave II: strength potion breaks large boulders ----
-	add("sweet_brew", { {"strength", 120.0f, 1} });
 	add("strength_potion", { {"strength", 60.0f, 2} });
 	add("extended_strength_potion", { {"strength", 180.0f, 2} });
 
@@ -55,12 +54,43 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("extended_warmth_potion", { {"warmth", 120.0f, 2} }); // Warmth II: gets you through the snowstorm around the Life Dew
 
 	add("haste_potion", { {"speed", 90.0f, 2} });
-	add("extended_haste_potion", { {"speed", 180.0f, 2} });
+	add("extended_haste_potion", { {"speed", 270.0f, 2} });
 
 	add("herculean_potion", { {"strength", 180000.0f, 2} });
 	add("godspeed_potion", { {"speed", 180000.0f, 2} });
 	add("flame_potion", { {"warmth", 180000.0f, 2} });
 	add("fly_potion", { {"float", 180000.0f, 2} });
+
+	// Useless potions
+	add("drupeflower_mix", {});
+	add("drupegrass_cocktail", {});
+	add("extended_base_potion", {});
+	add("base_potion", {});
+	add("faefeather_cocktail", {});
+	add("faefeather_mix", {});
+	add("faegrass_solution", {});
+	add("feather_brew", {});
+	add("featherflower_cocktail", {});
+	add("flaming_water", { {"warmth", 2.0f, 1} });
+	add("flower_solution", {});
+	add("floaty_water", {});
+	add("fly_brew", {});
+	add("fragrant_brew", {});
+	add("glowing_brew", {});
+	add("grassy_water", {});
+	add("mellow_drupe_brew", {});
+	add("mellow_fragrant_brew", {});
+	add("pollen_water", {});
+	add("sticky_brew", {});
+	add("supergrassy_water", {});
+	add("sweet_brew", {});
+	add("thick_potion", {});
+	add("useless_potion", {});
+	add("sticky_brew", {});
+	add("sticky_brew", {});
+	add("sticky_brew", {});
+
+
 
 	return consumables.release();
 });

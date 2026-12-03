@@ -16,6 +16,9 @@
 
 namespace
 {
+	constexpr float START_FADE_HOLD = 0.5f;
+	constexpr float START_FADE_SECONDS = 1.5f;
+
 	std::optional<glm::vec2> saved_position(char const *path)
 	{
 		std::ifstream save(data_path(path));
@@ -136,6 +139,11 @@ bool TitleMode::handle_event(SDL_Event const &event, glm::uvec2 const &window_si
 	return false;
 }
 
+void TitleMode::update(float elapsed)
+{
+	start_fade = std::min(start_fade + elapsed, START_FADE_HOLD + START_FADE_SECONDS);
+}
+
 void TitleMode::draw(glm::uvec2 const &drawable_size)
 {
 	if (drawable_size.x == 0 || drawable_size.y == 0)
@@ -170,7 +178,7 @@ void TitleMode::draw(glm::uvec2 const &drawable_size)
 	{
 		// Crop the transparent margins so the click target matches the stone button.
 		batch.draw(button, Rect{7.0f, 26.0f, 87.0f, 19.0f}, rect,
-			rect.contains(pointer) ? glm::u8vec4(255) : glm::u8vec4(215, 215, 215, 255));
+							 rect.contains(pointer) ? glm::u8vec4(255) : glm::u8vec4(215, 215, 215, 255));
 	};
 
 	draw_button(ui.new_game);
@@ -184,7 +192,8 @@ void TitleMode::draw(glm::uvec2 const &drawable_size)
 	{
 		auto const &pixels = text.draw(label, std::max(1, int(std::round(height))));
 		glm::uvec2 size(text.width, text.height);
-		if (size.x == 0 || size.y == 0) return;
+		if (size.x == 0 || size.y == 0)
+			return;
 		GLuint &texture = labels[used_labels++];
 		glGenTextures(1, &texture);
 		glBindTexture(GL_TEXTURE_2D, texture);
@@ -194,7 +203,7 @@ void TitleMode::draw(glm::uvec2 const &drawable_size)
 		glBindTexture(GL_TEXTURE_2D, 0);
 		glm::vec2 offset = glm::round(rect.min() + (glm::vec2(rect.w, rect.h) - glm::vec2(size)) * 0.5f);
 		batch.draw_raw(texture, size, Rect{0.0f, float(size.y), float(size.x), -float(size.y)},
-			Rect{offset.x, offset.y, float(size.x), float(size.y)}, glm::u8vec4(255, 238, 204, 255));
+									 Rect{offset.x, offset.y, float(size.x), float(size.y)}, glm::u8vec4(255, 238, 204, 255));
 	};
 
 	center_text(confirm_new_game ? "Replace Save?" : "New Game", ui.new_game, 25.0f * ui.scale);
@@ -205,6 +214,14 @@ void TitleMode::draw(glm::uvec2 const &drawable_size)
 	{
 		Rect last_button = has_save ? ui.resume : ui.new_game;
 		center_text(message, Rect{0.0f, last_button.y + last_button.h, size.x, 38.0f * ui.scale}, 18.0f * ui.scale);
+	}
+	if (start_fade < START_FADE_HOLD + START_FADE_SECONDS)
+	{
+		float t = std::clamp((start_fade - START_FADE_HOLD) / START_FADE_SECONDS, 0.0f, 1.0f);
+		float visible = t * t * (3.0f - 2.0f * t);
+		// Compensate for linear color blending to keep the fade visually even.
+		float alpha = 1.0f - std::pow(visible, 2.2f);
+		batch.fill_rect(Rect{0.0f, 0.0f, size.x, size.y}, glm::u8vec4(0, 0, 0, uint8_t(std::round(255.0f * alpha))));
 	}
 	batch.end();
 	glDeleteTextures(static_cast<GLsizei>(used_labels), labels.data());
