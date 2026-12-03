@@ -3073,6 +3073,7 @@ void PlayMode::load()
 	int version, quest_req_count, entity_count;
 	{ // QUEST & INVENTORY
 		quest_goals_cleared.clear();
+		for (size_t i = 0; i < 10; ++i) { quest_goals_cleared.emplace_back(false); }
 		std::istringstream ss(line);
 		ss >> version >> active_quest >> quest_req_count;
 		if (version < 2 && active_quest >= 0) active_quest += 1; //(version 2 added the intro quest at index 0)
@@ -3080,7 +3081,7 @@ void PlayMode::load()
 		{
 			int flag;
 			ss >> flag;
-			quest_goals_cleared.emplace_back(static_cast<bool>(flag));
+			quest_goals_cleared[idx] = static_cast<bool>(flag);
 		}
 
 		int inventory_size;
