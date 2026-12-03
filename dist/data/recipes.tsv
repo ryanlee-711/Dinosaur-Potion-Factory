@@ -67,9 +67,9 @@ brewer	1	15	haste_crystal	2	water	1	haste_potion	1
 brewer	1	15	float_crystal	2	water	1	float_potion	1
 brewer	1	15	float_crystal	2	base_potion	1	extended_float_potion	1
 brewer	1	15	warmth_crystal	2	water	1	warmth_potion	1
-brewer	1	12	glaber_claw	2	base_potion	1	extended_strength_potion	1
-brewer	1	12	ice_scale	2	base_potion	1	extended_haste_potion	1
-brewer	1	12	snowgem_dust	2	warmth_potion	1	extended_warmth_potion	1
+brewer	1	15	glaber_claw	2	base_potion	1	extended_strength_potion	1
+brewer	1	15	ice_scale	2	base_potion	1	extended_haste_potion	1
+brewer	1	15	snowgem_dust	2	warmth_potion	1	extended_warmth_potion	1
 
 fermenter	0.1	12	feather	1	water	1	spoiled_feather	1	dandery_water	1
 fermenter	0.1	12	feather	1	base_potion	1	fermented_feather	1	float_potion	1
