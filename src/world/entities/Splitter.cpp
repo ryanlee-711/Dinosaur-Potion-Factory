@@ -55,9 +55,9 @@ void Splitter::update(FrameInput const &input, float elapsed, World const &world
             return;
         }
     } else if (work_mode == WorkMode::CROSSOVER) {
-        // needs to poll all directions
-        for (int delta = 0; delta < 2; ++delta) { // both dir and dir+90degrees
-            auto target_tile = origin + dirs[(static_cast<int>(rotation) + 1) % 4];
+        for (int delta = 0; delta < 2; ++delta) {
+            int direction = (static_cast<int>(rotation) + delta) % 4;
+            auto target_tile = origin + dirs[direction];
             Entity *target = world.entity_at(target_tile);
             if (!target || target == this) continue;
 
@@ -68,7 +68,7 @@ void Splitter::update(FrameInput const &input, float elapsed, World const &world
             // push! push! push!
             auto type = port->get_port(source_tile);
             if (type != PortType::In && type != PortType::Both) continue;
-            int idx = (static_cast<int>(rotation) + delta) % 2;
+            int idx = direction % 2; // horizontal items in slot 0, vertical in slot 1
             if (inventory.slots[idx].second <= 0) continue;
             int item_sent = port->push_item({inventory.slots[idx].first, 1});
             if (item_sent == 0) continue;
@@ -159,10 +159,10 @@ IItemPort::PortType Splitter::get_port(glm::ivec2 grid_coord) {
                 return PortType::Out;
             }
         } else {
-            if (static_cast<size_t>(rotation) == idx || static_cast<size_t>(rotation) == (idx + 1) % 4) {
-                return PortType::In;
-            } else {
+            if (idx == static_cast<size_t>(rotation) || idx == (static_cast<size_t>(rotation) + 1) % 4) {
                 return PortType::Out;
+            } else {
+                return PortType::In;
             }
         }
     }
