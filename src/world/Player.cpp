@@ -146,8 +146,8 @@ void Player::draw(Sprites &batch) const {
 	glm::vec2 top_left = glm::round(position) - glm::vec2(PLAYER_FRAME_W * 0.5f, float(PLAYER_FRAME_H));
 
 	//floating: a soft oval shadow stays on the ground, and the dwarf hovers above it, bobbing gently
-	if (effect_level("float") > 0) {
-		float lift = std::round(5.0f + 1.5f * std::sin(hover_time * 3.0f));
+	{
+		float lift = effect_level("float") > 0 ? std::round(5.0f + 1.5f * std::sin(hover_time * 3.0f)) : 0.0f;
 		glm::vec2 feet = glm::round(position);
 		constexpr float HALF_W = 7.0f;
 		constexpr int ROWS = 5;

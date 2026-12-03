@@ -27,6 +27,7 @@ public:
     auto hitbox() const -> Rect override;
     void draw(Sprites &batch) const override;
     void get_occupied(std::vector<glm::ivec2> *ans) const override;
+    bool casts_shadow() const override { return false; }
 
     // Save line: <uid> tree <x> <y> <state> <hits> <fall_dir> <timer>
     std::string save() const override;

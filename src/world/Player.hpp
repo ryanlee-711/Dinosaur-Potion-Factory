@@ -43,6 +43,7 @@ public:
 	// footstep dust that fits the ground at 'feet' (grass, snow, or plain)
 	static ParticlePreset const &step_dust_for(Tilemap const &map, glm::vec2 feet);
 	void get_occupied(std::vector<glm::ivec2> *ans) const override;
+	bool casts_shadow() const override { return false; }
 
 	std::string save() const override;
     void load(std::string line) override;

@@ -42,6 +42,7 @@ public:
     auto hitbox() const -> Rect override;
     void draw(Sprites &batch) const override;
     void get_occupied(std::vector<glm::ivec2> *ans) const override;
+    bool casts_shadow() const override { return !def->type.starts_with("bridge"); }
 
     // Save line: <uid> <type> <feet_x> <feet_y> [met] [trade slot 0: id count] [trade slot 1: id count]
     std::string save() const override;

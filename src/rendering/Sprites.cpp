@@ -75,8 +75,6 @@ void Sprites::draw_raw(GLuint tex, glm::uvec2 tex_size, Rect src, Rect dst, glm:
 	if (!in_batch) throw std::runtime_error("Sprites::draw() called outside begin()/end().");
 
 	if (shadow) {
-		dst.x += 2.0f;
-		dst.y += 2.0f;
 		tint = glm::u8vec4(0, 0, 0, 80);
 	}
 
@@ -96,6 +94,22 @@ void Sprites::draw_raw(GLuint tex, glm::uvec2 tex_size, Rect src, Rect dst, glm:
 	Vertex top_right   { glm::vec2(p_max.x, p_min.y), tint, glm::vec2(uv_max.x, uv_min.y) };
 	Vertex bottom_left { glm::vec2(p_min.x, p_max.y), tint, glm::vec2(uv_min.x, uv_max.y) };
 	Vertex bottom_right{ glm::vec2(p_max.x, p_max.y), tint, glm::vec2(uv_max.x, uv_max.y) };
+
+	// Special shadow transforms! 
+	if (shadow) {
+		// ground is a bit higher
+		float ground_y = dst.y + dst.h * (dst.h > 32.0f ? 0.95f : 0.85f);
+		float center_x = dst.x + dst.w * 0.5f;
+		auto project = [&](Vertex &vertex) {
+			float height = ground_y - vertex.position.y;
+			vertex.position.x = (vertex.position.x - center_x) * 1.1f + center_x + height * 0.15f;
+			vertex.position.y = ground_y + height * 0.3f;
+		};
+		project(top_left);
+		project(top_right);
+		project(bottom_left);
+		project(bottom_right);
+	}
 
 	//two triangles per quad:
 	vertices.emplace_back(top_left);
