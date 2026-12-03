@@ -219,7 +219,7 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 						2});
 
 	quests.emplace_back(
-			Quest{"Use pickaxe to break & pick up furnace.",
+			Quest{"Use pickaxe to break & pick up furnace. (HOLD left mouse button to break)",
 						std::vector<ItemRecord>{ItemRecord{"pickaxe", 1}, ItemRecord{"furnace", 1}},
 						3});
 
