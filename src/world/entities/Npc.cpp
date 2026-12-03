@@ -31,6 +31,9 @@ static Load< Texture > waystone_texture(LoadTagDefault, []() -> Texture const * 
 	return new Texture(data_path("assets/test/waystone.png")); // the waysonte
 });
 
+static Load< Texture > minerguy_texture(LoadTagDefault, []() -> Texture const * {
+	return new Texture(data_path("assets/test/minerguy.png")); //oui oui
+});
 
 // ---- NPC TYPES ----
 //   type          dialogue      side quest         trade in                  trade out         after quest  seconds   texture              frame size
@@ -40,7 +43,7 @@ static NpcDef const npc_defs[] = {
 	{"bridge", "bridge", "bridge_fixing", ItemRecord{"", 0}, ItemRecord{"", 0},                true,   3.0f, &woodbridge_texture, glm::vec2{32.0f, 32.0f}},
 	{"bridge2", "bridge2", "bridge_fixing2", ItemRecord{"", 0}, ItemRecord{"", 0},                true,   3.0f, &woodbridge2_texture, glm::vec2{32.0f, 32.0f}},
 	{"waystone", "waystone", "", ItemRecord{"", 0}, ItemRecord{"", 0}, true,   100.0f, &waystone_texture, glm::vec2{32.0f, 32.0f}},
-	{"minerguy", "minerguy", "miner_crystal", ItemRecord{"flower_crystal", 3}, ItemRecord{"feather", 1}, true,   20.0f, &lumberjack_texture, glm::vec2{32.0f, 32.0f}},
+	{"minerguy", "minerguy", "miner_crystal", ItemRecord{"flower_crystal", 1}, ItemRecord{"feather", 1}, true,   20.0f, &minerguy_texture, glm::vec2{32.0f, 32.0f}},
 	{"handbook", "handbook", "", ItemRecord{"", 0}, ItemRecord{"", 0}, true,   100.0f, &handbook_texture, glm::vec2{32.0f, 32.0f}},
 };
 

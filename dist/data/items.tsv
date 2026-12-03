@@ -27,8 +27,8 @@ drupe_powder	Drupe Powder		assets/NEW_SPRITES/drupe_powder.png		1	1
 drupe_solution	Drupe Solution		assets/NEW_SPRITES/drupe_solution.png						1
 drupe_water	Drupe Water		assets/NEW_SPRITES/drupe_water.png						1
 druped_glowing_flower	Glittering Flameflower	Flameflower fermented with drupe water	assets/NEW_SPRITES/druped_glowing_flower.png						1
-drupeflower_mix	Drupeflame Mix	TODO	assets/NEW_SPRITES/drupeflower_mix.png						1
-drupegrass_cocktail	Faedrupe Cocktail	TODO	assets/NEW_SPRITES/drupegrass_cocktail.png						1
+drupeflower_mix	Drupeflame Mix	Strange drink that some might enjoy (no effects)	assets/NEW_SPRITES/drupeflower_mix.png						1
+drupegrass_cocktail	Faedrupe Cocktail	Odd cocktail (no effects)	assets/NEW_SPRITES/drupegrass_cocktail.png						1
 elixir	Elixir of Life	The ultimate potion!	assets/NEW_SPRITES/elixir.png						1
 extended_base_potion	Extended Base Potion	lasts longer	assets/NEW_SPRITES/extended_base_potion.png						1
 extended_float_potion	Extended Float Potion	lasts longer	assets/NEW_SPRITES/extended_float_potion.png						1
@@ -36,56 +36,56 @@ extended_haste_potion	Extended Haste Potion	lasts longer	assets/NEW_SPRITES/exte
 extended_strength_potion	Extended Strength Potion	lasts longer	assets/NEW_SPRITES/extended_strength_potion.png						1
 extended_warmth_potion	Extended Warmth Potion	lasts longer	assets/NEW_SPRITES/extended_warmth_potion.png						1
 fae_drupe	Aromatic Drupe		assets/sprites/items/potions/apple_juice.png	1	1
-faefeather_cocktail	Faevulnic Cocktail		assets/NEW_SPRITES/faefeather_cocktail.png						1
-faefeather_mix	Faevulnic Mix		assets/NEW_SPRITES/faefeather_mix.png						1
+faefeather_cocktail	Faevulnic Cocktail	(no effects)	assets/NEW_SPRITES/faefeather_cocktail.png						1
+faefeather_mix	Faevulnic Mix	(no effects)	assets/NEW_SPRITES/faefeather_mix.png						1
 faegrass	Faegrass	Wispy and faintly glowing	assets/NEW_SPRITES/faegrass.png	1	1
 faegrass_essence	Essence of Flow		assets/NEW_SPRITES/faegrass_essence.png			1
 faegrass_powder	Faegrass Powder		assets/NEW_SPRITES/faegrass_powder.png		1	1
-faegrass_solution	Faegrass Solution		assets/NEW_SPRITES/faegrass_solution.png						1
+faegrass_solution	Faegrass Solution	(no effects)	assets/NEW_SPRITES/faegrass_solution.png						1
 feather	Vulmanid Feather	A light feather	assets/NEW_SPRITES/feather.png	1	1		1
-feather_brew	Vulmanid Brew		assets/NEW_SPRITES/feather_brew.png						1
+feather_brew	Vulmanid Brew	Taste bitter... (no effects)	assets/NEW_SPRITES/feather_brew.png						1
 feather_dust	Vulmanid Dust	Useful for brewing	assets/NEW_SPRITES/feather_dust.png		1	1
 feather_essence	Essence of Breeze		assets/NEW_SPRITES/feather_essence.png			1
-featherflower_cocktail	Featherflower Cocktail		assets/NEW_SPRITES/featherflower_cocktail.png						1
+featherflower_cocktail	Featherflower Cocktail	(no effects)	assets/NEW_SPRITES/featherflower_cocktail.png						1
 fermented_drupe	Fermented Drupe		assets/NEW_SPRITES/fermented_drupe.png	1	1
 fermented_feather	Fermented Feather		assets/NEW_SPRITES/fermented_feather.png	1	1
-flame_potion	Flame Potion	Makes you feel warmer	assets/NEW_SPRITES/flame_potion.png						1
-flaming_water	Flaming Water		assets/NEW_SPRITES/flaming_water.png						1
+flame_potion	Flame Potion	Makes you feel very warm	assets/NEW_SPRITES/flame_potion.png						1
+flaming_water	Flaming Water	Taste spicy (no effects)	assets/NEW_SPRITES/flaming_water.png						1
 float_crystal	Float Crystal		assets/NEW_SPRITES/float_crystal.png	1		1
-float_potion	Float Potion		assets/NEW_SPRITES/float_potion.png						1
-floaty_water	Floaty Water		assets/NEW_SPRITES/floaty_water.png						1
+float_potion	Float Potion	Makes you float a while	assets/NEW_SPRITES/float_potion.png						1
+floaty_water	Floaty Water	Taste lofty (no effects)	assets/NEW_SPRITES/floaty_water.png						1
 flower	Flameflower	Warm to the touch, and it never stops flickering	assets/NEW_SPRITES/flower.png	1	1
 flower_crystal	Flameflower Crystal	burny	assets/NEW_SPRITES/flower_crystal.png		1	1
 flower_essence	Essence of Blaze		assets/NEW_SPRITES/flower_essence.png			1
 flower_powder	Flameflower Powder		assets/NEW_SPRITES/flower_powder.png		1	1
-flower_solution	Flameflower Solution		assets/NEW_SPRITES/flower_solution.png						1
+flower_solution	Flameflower Solution	Distill for crystals (no effects)	assets/NEW_SPRITES/flower_solution.png						1
 fly_brew	Light Brew		assets/NEW_SPRITES/fly_brew.png						1
 fly_potion	Flying Potion	Fly forever	assets/NEW_SPRITES/fly_potion.png						1
-fragrant_brew	Fragrant Brew	TODO	assets/NEW_SPRITES/fragrant_brew.png						1
-glowing_brew	Glowing Brew	TODO	assets/NEW_SPRITES/glowing_brew.png						1
-glowing_flower	Glowing Flower	TODO	assets/sprites/items/missing_no.png	1	1
-godspeed_potion	Godspeed Potion	TODO	assets/NEW_SPRITES/godspeed_potion.png						1
-grassy_water	Grassy Water	TODO	assets/NEW_SPRITES/grassy_water.png						1
+fragrant_brew	Fragrant Brew	Smells nice (no effects)	assets/NEW_SPRITES/fragrant_brew.png						1
+glowing_brew	Glowing Brew	Looks glittery (no effects)	assets/NEW_SPRITES/glowing_brew.png						1
+glowing_flower	Glowing Flower	It's glowing!?	assets/sprites/items/missing_no.png	1	1
+godspeed_potion	Godspeed Potion	Goes fast forever!	assets/NEW_SPRITES/godspeed_potion.png						1
+grassy_water	Grassy Water	Taste like grass (no effects)	assets/NEW_SPRITES/grassy_water.png						1
 haste_crystal	Haste Crystals	Fertilizer	assets/NEW_SPRITES/haste_crystal.png	1	1	1
-haste_potion	Haste Potion	TODO	assets/NEW_SPRITES/haste_potion.png						1
+haste_potion	Haste Potion	Walks faster	assets/NEW_SPRITES/haste_potion.png						1
 herculean_potion	Herculean Potion	Gain Permanent Strength!	assets/NEW_SPRITES/herculean_potion.png						1
 hot_flower_crystal	Glowing Flameflower Crystals	TODO	assets/NEW_SPRITES/hot_flower_crystal.png	1	1	1
 lichen	Lichen	Needed for base potion	assets/sprites/items/ingredients/lichen.png	1	1
 lichen_powder	Lichen Powder	Use it in brewing base potion	assets/sprites/items/ingredients/crushed_lichen.png		1	1
-mellow_drupe_brew	Mellow Drupe Brew		assets/NEW_SPRITES/mellow_drupe_brew.png						1
-mellow_fragrant_brew	Mellow Fragrant Brew		assets/NEW_SPRITES/mellow_fragrant_brew.png						1
-muddy_potion	Muddy Potion		assets/sprites/items/missing_no.png						1
+mellow_drupe_brew	Mellow Drupe Brew	Tastes mellowy (no effects)	assets/NEW_SPRITES/mellow_drupe_brew.png						1
+mellow_fragrant_brew	Mellow Fragrant Brew	Tastes... sour!? (no effects)	assets/NEW_SPRITES/mellow_fragrant_brew.png						1
+muddy_potion	Muddy Potion	Tastes bad (no effects)	assets/sprites/items/missing_no.png						1
 mystic_solution	Mystic Solution	First step towards elixir...	assets/NEW_SPRITES/mystic_solution.png						1
-pollen_water	Pollen Water	Distill for salts	assets/NEW_SPRITES/pollen_water.png						1
+pollen_water	Pollen Water	Distill for salts (no potion effects)	assets/NEW_SPRITES/pollen_water.png						1
 snowgem	Snowgem	So cold it frosts your fingers	assets/NEW_SPRITES/snowgem.png	1	1
 snowgem_dust	Snowgem Dust	cold!	assets/NEW_SPRITES/snowgem_dust.png		1	1
 spoiled_drupe	Spoiled Drupe		assets/NEW_SPRITES/spoiled_drupe.png	1	1
 spoiled_feather	Spoiled Feather	useless now	assets/NEW_SPRITES/spoiled_feather.png	1	1
-sticky_brew	Sticky Brew	ew, sticky	assets/NEW_SPRITES/sticky_brew.png						1
+sticky_brew	Sticky Brew	ew, sticky (no effects)	assets/NEW_SPRITES/sticky_brew.png						1
 strength_crystal	Strength Crystal	makes golems work harder	assets/NEW_SPRITES/strength_crystal.png	1	1	1
 strength_potion	Strength Potion	stronger	assets/NEW_SPRITES/strength_potion.png						1
-supergrassy_water	Very grassy water	TODO	assets/NEW_SPRITES/supergrassy_water.png						1
-sweet_brew	Sweet Brew	TODO	assets/NEW_SPRITES/sweet_brew.png						1
+supergrassy_water	Very grassy water	Tastes like old grass (no effects)	assets/NEW_SPRITES/supergrassy_water.png						1
+sweet_brew	Sweet Brew	Sugar-ful drink (no effects)	assets/NEW_SPRITES/sweet_brew.png						1
 thick_potion	Thick Potion	for the taste, not effects	assets/NEW_SPRITES/thick_potion.png						1
 useless_potion	Useless Potion	useless	assets/sprites/items/missing_no.png						1
 warmth_crystal	Warmth Crystal	Warm	assets/NEW_SPRITES/warmth_crystal.png		1	1

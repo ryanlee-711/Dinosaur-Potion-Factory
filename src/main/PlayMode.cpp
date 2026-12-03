@@ -1036,7 +1036,7 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 			ptr->work_mode = Splitter::WorkMode::CROSSOVER;
 		}
 	}
-	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{2, 0})) //(3x2: barrel sprite)
+	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -2}, glm::ivec2{2, 0})) //(3x3: includes the upper side ports)
 	{
 		add_machine(entities, world_pos, "fermenter");
 	} else if (id == "distiller" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{3, 0})) { //(4x2: still sprite)
@@ -1496,7 +1496,8 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			else if (auto def = MachineDef::get(preview_id))
 			{
 				Rect rect = def->texture_rect;
-				rect.y += def->texture_rect.h * ((variety % 4) % def->num_sprite_rows);
+				int rotation = preview_id == "fermenter" ? (variety % 2) * 2 : variety % 4;
+				rect.y += def->texture_rect.h * (rotation % def->num_sprite_rows);
 				batch.draw(*def->texture, rect, Tilemap::tile_topleft(hovered_coord) + def->draw_offset, glm::u8vec4{0xff, 0xff, 0xff, 0x40});
 			} else if (inventory.get_slot_id(hotbar_selected) == "pipe") {
 				Pipe::draw_placement_hint(batch, Tilemap::tile_topleft(hovered_coord), static_cast<Pipe::Color>(variety % 4));
@@ -2897,7 +2898,8 @@ void PlayMode::add_machine(std::vector<std::unique_ptr<Entity>> &list, glm::vec2
 	else if (machine_type == "fermenter")
 		inventory_size = 4;
 
-	list.push_back(std::make_unique<Machine>(inventory_size, machine_type, variety % 4));
+	int rotation = machine_type == "fermenter" ? (variety % 2) * 2 : variety % 4;
+	list.push_back(std::make_unique<Machine>(inventory_size, machine_type, rotation));
 	list.back()->position = position;
 	if (uid != 0)
 	{
