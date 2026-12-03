@@ -59,7 +59,7 @@ flower_crystal	Flameflower Crystal	burny	assets/NEW_SPRITES/flower_crystal.png		
 flower_essence	Essence of Blaze		assets/NEW_SPRITES/flower_essence.png			1
 flower_powder	Flameflower Powder		assets/NEW_SPRITES/flower_powder.png		1	1
 flower_solution	Flameflower Solution	Distill for crystals (no effects)	assets/NEW_SPRITES/flower_solution.png						1
-fly_brew	Light Brew		assets/NEW_SPRITES/fly_brew.png						1
+fly_brew	Light Brew	No effects	assets/NEW_SPRITES/fly_brew.png						1
 fly_potion	Flying Potion	Fly forever	assets/NEW_SPRITES/fly_potion.png						1
 fragrant_brew	Fragrant Brew	Smells nice (no effects)	assets/NEW_SPRITES/fragrant_brew.png						1
 glowing_brew	Glowing Brew	Looks glittery (no effects)	assets/NEW_SPRITES/glowing_brew.png						1

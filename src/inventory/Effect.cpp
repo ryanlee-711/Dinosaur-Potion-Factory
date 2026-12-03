@@ -62,6 +62,37 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("flame_potion", { {"warmth", 180000.0f, 2} });
 	add("fly_potion", { {"float", 180000.0f, 2} });
 
+	// Useless potions
+	add("drupeflower_mix", {});
+	add("drupegrass_cocktail", {});
+	add("extended_base_potion", {});
+	add("base_potion", {});
+	add("faefeather_cocktail", {});
+	add("faefeather_mix", {});
+	add("faegrass_solution", {});
+	add("feather_brew", {});
+	add("featherflower_cocktail", {});
+	add("flaming_water", { {"warmth", 2.0f, 1} });
+	add("flower_solution", {});
+	add("floaty_water", {});
+	add("fly_brew", {});
+	add("fragrant_brew", {});
+	add("glowing_brew", {});
+	add("grassy_water", {});
+	add("mellow_drupe_brew", {});
+	add("mellow_fragrant_brew", {});
+	add("pollen_water", {});
+	add("sticky_brew", {});
+	add("supergrassy_water", {});
+	add("sweet_brew", {});
+	add("thick_potion", {});
+	add("useless_potion", {});
+	add("sticky_brew", {});
+	add("sticky_brew", {});
+	add("sticky_brew", {});
+
+	
+
 	return consumables.release();
 });
 
