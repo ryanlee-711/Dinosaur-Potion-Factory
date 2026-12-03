@@ -484,9 +484,12 @@ void Machine::update(FrameInput const &input, float elapsed, World const &world)
         }
         current_recipe = nullptr;
     } else if (def->machine_type == "altar") {
-        //whatever is offered disappears; potions leave their empty bottles behind
+        //whatever is offered disappears; potions leave their empty bottles behind.
+        //Except the elixir's ingredients: there is only one Life Dew, so those just sit there until taken back.
         item_id_t offered = inventory.get_slot_id(0);
-        if (offered != "") {
+        static char const *const keep[] = {"life_dew", "mystic_solution", "cocktail_1", "cocktail_2", "cocktail_3", "elixir"};
+        bool kept = std::find(std::begin(keep), std::end(keep), offered) != std::end(keep);
+        if (offered != "" && !kept) {
             Item const *item = Item::get(offered);
             if (item != nullptr && item->has_tag(ItemTag::Potion)) {
                 inventory.add_to_slot_range("empty_bottle", inventory[0].second, 1, 2);

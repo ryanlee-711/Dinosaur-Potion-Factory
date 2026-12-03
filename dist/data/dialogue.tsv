@@ -63,7 +63,7 @@ ice_elf	after:Where can I find it?	In the middle of the frozen lake, east of her
 ice_elf	after:Where can I find it?	In its heart grows a single plant with a bulb full of light. Press it gently and it gives up its dew.
 ice_elf	after:Where can I find it?	Only one drop ever grows. Waste it, and it is gone for good.
 ice_elf	after:How do I get through the snowstorm?	That storm is no ordinary snow. A plain Warmth Potion won't stop its cold. You need Warmth II.
-ice_elf	after:How do I get through the snowstorm?	Snowgems cyrstalize in the ice up here. Crush them, then brew two pinches of the dust into a Warmth Potion.\nThat makes an Enhanced Warmth Potion.
+ice_elf	after:How do I get through the snowstorm?	Snowgems crystallize in the ice up here. Crush them, then brew two pinches of the dust into a Warmth Potion.\nThat makes an Enhanced Warmth Potion.
 ice_elf	after:How do I get through the snowstorm?	And the storm sits on open water. Drink a Float Potion to cross, and bring a second one for the way back.
 ice_elf	after:How do I make the elixir?	Brew the Life Dew with water into a Mystic Solution. Then brew in four crystals of each kind, one kind at a time: strength, haste, float, and warmth.
 ice_elf	after:How do I make the elixir?	The crystals come from boiling the matching potions down in a distiller. It doesn't always work, so bring plenty.
@@ -75,18 +75,18 @@ minerguy	hello	hmmm... Anything to your interest?
 minerguy	ask:What is this place?	The lakeside forest. Path to the mine is blocked, so I'm resting here.
 minerguy	ask:What is this place?	Meanwhile, I've spent my time appreciating those peculiar birds.
 minerguy	ask:Anything interesting?	Nothing as long as I'm stuck below.
-minerguy	ask:Have you heard the dragon?	O Certainly. It was its coughing that blocked the mine's entrance, after all.
-minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could have clear the debris from behind.
+minerguy	ask:Have you heard the dragon?	O' certainly. It was its coughing that blocked the mine's entrance, after all.
+minerguy	ask:Have you heard the dragon?	If I could fly up over this hill, I could clear the debris from behind.
 minerguy	quest_offer	hmmm... aye. There is something I could use your help for.
-minerguy	quest_offer	See those birds flapping around? Turns out their feather are great for brewing.
-minerguy	quest_offer	If you get your hands on their feather danders, and brew it,\nthere's a potion that let ya float.
-minerguy	quest_offer	I will give you something useful, if you could give me one of those potion.
+minerguy	quest_offer	See those birds flapping around? Turns out their feathers are great for brewing.
+minerguy	quest_offer	If you get your hands on their feathers and brew 'em,\nthere's a potion that lets ya float.
+minerguy	quest_offer	I will give you something useful, if you could give me one of those potions.
 minerguy	quest_accept	Great! Thank you!
 minerguy	quest_decline	No rush.
 minerguy	quest_waiting	The bird runs fast, so you might wanna run faster to catch up.
 minerguy	quest_done	Oh, that's the stuff! Beautiful potion!
 minerguy	quest_done	Here's a secret. If you distill any potion, you get crystals. Some crystals have special effects.
-minerguy	quest_done	Try use the haste crystal on a plant. See what happens...
+minerguy	quest_done	Try using a haste crystal on a plant. See what happens...
 
 bridge	name	Wooden Bridge
 bridge	greet	A broken wooden bridge... Can it be repaired?
@@ -109,7 +109,7 @@ bridge2	quest_waiting	The bridge still needs more planks. The lumberjack could h
 bridge2	quest_done	The bridge is fully repaired!
 
 waystone	name	Waystone
-waystone	greet	Looks like a softlock prevention mechanism. Return home?
+waystone	greet	Looks like a magical teleportation device. It seems to be connected to the cave.
 waystone	hello	Return home?
 
 handbook	name	Handbook
@@ -120,14 +120,14 @@ handbook	ask:Advanced piping	2 pipes = splitter\nSmithing converts splitter, joi
 handbook	ask:Basic machines	3 copper + 1 iron = brewer\n3 copper + 1 rock = crusher\n3 copper + 1 lumber = furnace
 handbook	ask:Advanced machines	2 copper + 2 quartz = siphon\n2 iron + 2 quartz = distiller\n2 planks + 2 quartz = fermenter\n2 rock + 2 quartz = altar
 handbook	ask:Other stuff	5 copper + 5 planks = golem
-handbook	ask:How does machines work?	Machines can be placed on the ground.\nPress "R" to rotate the them, or for pipes, change color.
-handbook	ask:How does machines work?	Brewer is the core of everything. Brew any powder-like items into liquids for potions.
-handbook	ask:How does machines work?	Stone press crushes items into dust.
-handbook	ask:How does machines work?	Furnace bakes and burns ingredients.
-handbook	ask:How does machines work?	Distiller distills the soluted crystallites from potions.
+handbook	ask:How do machines work?	Machines can be placed on the ground.\nPress "R" to rotate them, or for pipes, change color.
+handbook	ask:How do machines work?	Brewer is the core of everything. Brew any powder-like items into liquids for potions.
+handbook	ask:How do machines work?	Stone press crushes items into dust.
+handbook	ask:How do machines work?	Furnace bakes and burns ingredients.
+handbook	ask:How do machines work?	Distiller draws crystals out of potions.
 handbook	ask:What about other machines?	Fermenter can ferment items, and produce infused water. It is sometimes an alternative to brewing.
 handbook	ask:What about other machines?	Siphon fills bottles with water.
-handbook	ask:What about other machines?	Altar removes water from anything and return emptied bottles.
+handbook	ask:What about other machines?	Altar consumes whatever you offer it. Potions leave their empty bottles behind.
 handbook	ask:What about other machines?	Golems are magical creatures powered by crystals and can gather resources for you.
 
 dragon	name	Dragon
@@ -139,17 +139,17 @@ dragon	intro	Only the Elixir of Life can cure me. Its secret is said to lie in t
 dragon	intro	You cannot climb that high yet. First, learn the old craft: gather, brew, and build machines. Help me hold on.
 dragon	intro	Start small. Pick drupes from the tree, crush them in the crusher, and brew a drink in the brewer. Then come back to me.
 dragon	quest1	Cough cough... I'm sick...\nplease bring me medicine my dwarf...\nI require the elixir of life...
-dragon	quest1	The cave collapsed and stones block you way... \ncough, because, ...\nmy coughs... *ACHOOOO*.
+dragon	quest1	The cave collapsed and stones block your way... \ncough, because, ...\nmy coughs... *ACHOOOO*.
 dragon	quest1	Your pickaxe is missing... \nwhere is it...?
 dragon	quest1	If a rock is too heavy...\nDrink some Drupe Drink to bulk up...
 dragon	quest2	You've brewed Drupe Drink... \ndrink it and find your pickaxe...\nAnd bring back the furnace...
-dragon	quest2	You can press `interact`\nto push a rock...\nafter a bottle of Drupe Drink.
+dragon	quest2	You can press E\nto push a rock...\nafter a bottle of Drupe Drink.
 dragon	quest3	Collect some copper ore by mining...\nAnd give it to me, to smith pipes.
 dragon	quest4	Furnace is very powerful...\nDry the lichens... and grind them.
-dragon	quest4	Lichen powder yields a red solution...\nAdd drupe to it...\nto brew stronger potions...
+dragon	quest4	Lichen powder and water make a base potion...\nAdd crushed drupes to it...\nto brew stronger potions...
 dragon	quest4	I can smith new machines for you...\nBring materials.
 dragon	quest4	Large boulders need extra strength to be broken... brew potions for them...
-dragon	quest5	You've mastered brewing...Please bring me 8 Strength potion... to heal my claws...
+dragon	quest5	You've mastered brewing...Please bring me 8 Strength Potions... to heal my claws...
 dragon	quest5	Machines are powerful. Link more machines together to automate...
 dragon	quest5	Large boulders need extra strength to be broken... brew potions for them...
 dragon	quest5	You can craft Golems. They patrol near their fuelbox,\ncollect items from closest place, and put in closest chest.
@@ -159,11 +159,11 @@ dragon	quest7	Great... Next, I need to heal my wings... Bring me 8 float potions
 dragon	quest7	Float potions are not the easiest to craft...\nYou will need Vulmanid feathers.
 dragon	quest7	There are several ways to process Vulmanid feathers...\nYou can grind them, but inefficient. Try fermenting...
 dragon	quest8	Great... Next, *ACHOOOOOOO!!!*, ..., I need warmth in my lungs. Bring me 8 warmth potions...
-dragon	quest8	Brew potions from flameflowers... But they are unpure in its raw form. Dissolve it, then distill it...
-dragon	quest9	Thank you for all your hardworking... But to fully heal, bring me the final elixir of life...
-dragon	quest9	Elixir of Life must be brewed from the Dew of Life,\ncombined with crystals of strength, haste, float and warmth...
-dragon	quest9	You may ask around to learn where the Dew of Life might be...
-dragon	quest-1	*deep breath* ...My fire burns again. Thank you, little dwarf. The dragon is healed!
+dragon	quest8	Brew potions from flameflowers... But they are impure in their raw form. Dissolve it, then distill it...
+dragon	quest9	Thank you for all your hard work... But to fully heal, bring me the final elixir of life...
+dragon	quest9	The Elixir of Life must be brewed from the Life Dew,\ncombined with crystals of strength, haste, float and warmth...
+dragon	quest9	You may ask around to learn where the Life Dew might be...
+dragon	quest-1	*deep breath* ...My fire burns again. Thank you, little dwarf.
 dragon	quest-1	Thanks for playing Dinosaur Potion Factory!
 dragon	ending	*deep breath*...
 dragon	ending	The elixir... I can feel it. In my lungs... in my claws... in my wings.\nMy fire burns again.

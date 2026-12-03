@@ -2034,10 +2034,12 @@ void PlayMode::draw_quest_ui(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 	};
 	glm::u8vec4 const DONE(0xbf, 0xff, 0x90, 0xff), TODO(0xf0, 0xab, 0x90, 0xff);
 	//"[ X ] Haste Potion  1/1"
-	auto goal = [&](ItemRecord const &record, bool done) {
+	//(delivery quests count an enhanced potion as two, like the dragon does when you turn them in)
+	auto goal = [&](ItemRecord const &record, bool done, bool enhanced_twice = false) {
 		Item const *item = Item::get(record.first);
 		std::string name = item ? item->name : record.first;
-		int have = done ? record.second : std::min(inventory.count(record.first), record.second);
+		int held = enhanced_twice ? quest_item_count(record.first) : inventory.count(record.first);
+		int have = done ? record.second : std::min(held, record.second);
 		line(std::string(done ? "[ X ] " : "[   ] ") + name + "  " + std::to_string(have) + "/" + std::to_string(record.second), done ? DONE : TODO);
 	};
 
@@ -2051,7 +2053,7 @@ void PlayMode::draw_quest_ui(Sprites &sprites, DrawLines &lines, glm::uvec2 draw
 		for (auto &record : quests[active_quest].required_items) {
 			req_idx++;
 			if (Item::get(record.first) == nullptr) continue;
-			goal(record, quest_goals_cleared[req_idx]);
+			goal(record, quest_goals_cleared[req_idx], quests[active_quest].take_items);
 		}
 		if (main_quest_ready()) line("Talk to the dragon", DONE);
 	}

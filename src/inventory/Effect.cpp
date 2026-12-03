@@ -43,7 +43,6 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("drupe_brew", { {"speed", 30.0f, 1} });
 
 	// ---- cave II: strength potion breaks large boulders ----
-	add("sweet_brew", { {"strength", 120.0f, 1} });
 	add("strength_potion", { {"strength", 60.0f, 2} });
 	add("extended_strength_potion", { {"strength", 180.0f, 2} });
 

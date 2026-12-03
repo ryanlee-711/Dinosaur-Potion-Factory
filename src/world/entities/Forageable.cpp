@@ -64,6 +64,7 @@ void Forageable::update(FrameInput const &input, float elapsed, World const &wor
 }
 
 bool Forageable::restore() {
+	if (def->regrow_seconds <= 0.0f) return false; //one-time pickups (the Life Dew) never come back, not even with a haste crystal
 	if (count >= def->max_count) return false;
 	count = def->max_count;
 	regrow_timer = def->regrow_seconds;
