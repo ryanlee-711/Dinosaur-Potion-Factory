@@ -74,7 +74,7 @@ lichen	Lichen	Needed for base potion	assets/sprites/items/ingredients/lichen.png
 lichen_powder	Lichen Powder	Use it in brewing base potion	assets/sprites/items/ingredients/crushed_lichen.png		1	1
 mellow_drupe_brew	Mellow Drupe Brew	Tastes mellowy (no effects)	assets/NEW_SPRITES/mellow_drupe_brew.png						1
 mellow_fragrant_brew	Mellow Fragrant Brew	Tastes... sour!? (no effects)	assets/NEW_SPRITES/mellow_fragrant_brew.png						1
-muddy_potion	Muddy Potion	Tastes bad (no effects)	assets/sprites/items/missing_no.png						1
+muddy_potion	Muddy Potion	Tastes bad (no effects)	assets/NEW_SPRITES/muddy_potion.png						1
 mystic_solution	Mystic Solution	First step towards elixir...	assets/NEW_SPRITES/mystic_solution.png						1
 pollen_water	Pollen Water	Distill for salts (no potion effects)	assets/NEW_SPRITES/pollen_water.png						1
 snowgem	Snowgem	So cold it frosts your fingers	assets/NEW_SPRITES/snowgem.png	1	1
@@ -87,7 +87,7 @@ strength_potion	Strength Potion	stronger	assets/NEW_SPRITES/strength_potion.png	
 supergrassy_water	Very grassy water	Tastes like old grass (no effects)	assets/NEW_SPRITES/supergrassy_water.png						1
 sweet_brew	Sweet Brew	Sugar-ful drink (no effects)	assets/NEW_SPRITES/sweet_brew.png						1
 thick_potion	Thick Potion	for the taste, not effects	assets/NEW_SPRITES/thick_potion.png						1
-useless_potion	Useless Potion	useless	assets/sprites/items/missing_no.png						1
+useless_potion	Useless Potion	useless	assets/NEW_SPRITES/useless_potion.png						1
 warmth_crystal	Warmth Crystal	Warm	assets/NEW_SPRITES/warmth_crystal.png		1	1
 warmth_potion	Warmth Potion	Keep you warm	assets/NEW_SPRITES/warmth_potion.png						1
 water	Water Bottle		assets/sprites/items/potions/water_bottle.png						1
