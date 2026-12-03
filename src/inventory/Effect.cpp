@@ -55,7 +55,7 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("extended_warmth_potion", { {"warmth", 120.0f, 2} }); // Warmth II: gets you through the snowstorm around the Life Dew
 
 	add("haste_potion", { {"speed", 90.0f, 2} });
-	add("extended_haste_potion", { {"speed", 180.0f, 2} });
+	add("extended_haste_potion", { {"speed", 270.0f, 2} });
 
 	add("herculean_potion", { {"strength", 180000.0f, 2} });
 	add("godspeed_potion", { {"speed", 180000.0f, 2} });
@@ -91,7 +91,7 @@ static Load< ConsumableRegistry > consumable_registry(LoadTagDefault, []() -> Co
 	add("sticky_brew", {});
 	add("sticky_brew", {});
 
-	
+
 
 	return consumables.release();
 });
