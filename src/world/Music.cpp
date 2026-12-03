@@ -126,7 +126,7 @@ void Music::set_footsteps(bool audible)
   footsteps->set_volume(audible ? 1.0f : 0.0f, 0.2f);
 }
 
-void Music::update(World const &world, bool player_moving)
+void Music::update(World const &world, bool player_moving, bool play_ambience)
 {
   set_footsteps(player_moving);
 
@@ -191,7 +191,7 @@ void Music::update(World const &world, bool player_moving)
     themes[i]->set_volume(music_volume * area_volumes[i]);
   }
 
-  float ambient_gain = ambient_volume * (1.0f - std::min(strongest_machine_volume, 1.0f));
+  float ambient_gain = play_ambience ? ambient_volume * (1.0f - std::min(strongest_machine_volume, 1.0f)) : 0.0f;
   for (auto const &[sample, track] : ambience)
   {
     float volume = 0.0f;

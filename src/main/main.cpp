@@ -1,8 +1,7 @@
 //Mode.hpp declares the "Mode::current" static member variable, which is used to decide where event-handling, updating, and drawing events go:
 #include "../starter/Mode.hpp"
 
-//The 'PlayMode' mode plays the game:
-#include "PlayMode.hpp"
+#include "TitleMode.hpp"
 
 //For checking the recipe table at startup:
 #include "../inventory/Recipe.hpp"
@@ -119,7 +118,7 @@ int main(int argc, char **argv) {
 
 	//------------ create game mode + make current --------------
 	Sound::init();
-	Mode::set_current(std::make_shared< PlayMode >());
+	Mode::set_current(std::make_shared< TitleMode >());
 
 	//------------ main loop ------------
 

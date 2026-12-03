@@ -125,6 +125,7 @@ std::string Dragon::save() const {
         item_id_t id = inventory.get_slot_id(int(idx));
         ss << ' ' << (id.empty() ? "null" : id) << ' ' << inventory.get_slot_count(int(idx));
     }
+    Recipe::save_progress(ss, current_recipe, processing_timer);
     return ss.str();
 }
 
@@ -156,4 +157,5 @@ void Dragon::load(std::string line) {
         if (id == "null") id = "";
         inventory.set_slot(idx, id, count);
     }
+    current_recipe = Recipe::load_progress(ss, "dragon", processing_timer);
 }

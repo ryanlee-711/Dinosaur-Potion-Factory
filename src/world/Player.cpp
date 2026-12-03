@@ -23,6 +23,10 @@ static Load< Texture > player_texture(LoadTagDefault, []() -> Texture const * {
 static constexpr int PLAYER_FRAME_W = 32;
 static constexpr int PLAYER_FRAME_H = 32;
 
+glm::vec2 Player::body_center() const {
+	return position - glm::vec2(0.0f, PLAYER_FRAME_H * 0.5f);
+}
+
 void Player::update(FrameInput const &input, float elapsed, World const &world) {
 	// count down effect timers every frame, and drop the ones that ran out
 	for (auto it = effects.begin(); it != effects.end(); ) {
@@ -205,6 +209,16 @@ std::string Player::save() const {
     return ss.str();
 }
 
+bool Player::read_save_position(std::istream &in, glm::vec2 &position) {
+	std::string x, y;
+	if (!(in >> x >> y)) return false;
+	std::istringstream coordinates(x + ' ' + y);
+	glm::vec2 saved;
+	if (!(coordinates >> saved.x >> saved.y) || !std::isfinite(saved.x) || !std::isfinite(saved.y)) return false;
+	position = saved;
+	return true;
+}
+
 void Player::load(std::string line) {
     std::istringstream ss(line);
 
@@ -222,9 +236,7 @@ void Player::load(std::string line) {
         throw std::runtime_error{"Loaded data mismatches the entity's UID!"};
     }
 
-    if (!(ss >> position.x >> position.y)) {
-        throw std::runtime_error{"Didn't read position"};
-    }
+	read_save_position(ss, position);
 	int effect_count;
 	if (!(ss >> effect_count)) {
         throw std::runtime_error{"Invalid effect count"};

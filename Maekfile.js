@@ -151,6 +151,7 @@ const game_names = [
 	//game:
 	maek.CPP('src/main/main.cpp'),
 	maek.CPP('src/main/PlayMode.cpp'),
+	maek.CPP('src/main/TitleMode.cpp'),
 	maek.CPP('src/world/Dialogue.cpp'),
 
 	// particular entities

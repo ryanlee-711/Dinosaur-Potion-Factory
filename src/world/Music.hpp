@@ -36,12 +36,12 @@ public:
   Music(Music const &) = delete;
   Music &operator=(Music const &) = delete;
 
-  void update(World const &world, bool player_moving);
+  void update(World const &world, bool player_moving, bool play_ambience = true);
   void sfx(SFX effect);
 
   // Fade distances in world pixels.
-  float max_area_distance = 10.0f * GameConfig::TILE_SIZE;
-  float max_machine_distance = 8.0f * GameConfig::TILE_SIZE;
+  float max_area_distance = 16.0f * GameConfig::TILE_SIZE;
+  float max_machine_distance = 32.0f * GameConfig::TILE_SIZE;
 
   // Volume multipliers from 0 (silent) to 1 (full volume).
   float ambient_volume = 1.0f;

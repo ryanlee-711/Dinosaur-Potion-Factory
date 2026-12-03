@@ -16,3 +16,4 @@ output/
 
 .DS_Store
 dist/level1.save
+dist/level1.save.tmp
