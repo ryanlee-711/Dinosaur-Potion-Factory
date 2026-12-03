@@ -86,6 +86,7 @@ void Player::update(FrameInput const &input, float elapsed, World const &world) 
 //which footstep dust fits the ground at 'feet': brown on grass, grey on snow, the plain dust elsewhere.
 //Looks at three pixels around the feet (the map's actual art) and goes with the majority.
 ParticlePreset const &Player::step_dust_for(Tilemap const &map, glm::vec2 feet) {
+	[[maybe_unused]]
 	int grass = 0, snow = 0, other = 0;
 	for (float dx : {-3.0f, 0.0f, 3.0f}) {
 		glm::u8vec4 c = map.ground_color(feet + glm::vec2(dx, -2.0f));

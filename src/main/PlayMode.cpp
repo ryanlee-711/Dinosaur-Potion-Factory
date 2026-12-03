@@ -215,7 +215,7 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 
 	quests.emplace_back(
 			Quest{"Collect drupes, crush them, and brew a drink.\nE: interact, F: drink, Shift: sprint, Tab: Open Inventory",
-						std::vector<ItemRecord>{ItemRecord{"drupe", 3}, ItemRecord{"crushed_drupe", 3}, ItemRecord{"drupe_drink", 1}},
+						std::vector<ItemRecord>{ItemRecord{"drupe", 4}, ItemRecord{"crushed_drupe", 4}, ItemRecord{"drupe_drink", 1}},
 						2});
 
 	quests.emplace_back(
@@ -287,9 +287,9 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 	});
 
 	side_quests.emplace_back(SideQuest{
-		"miner_crystal", "Brew some Flameflower Crystals", "minerguy",
+		"miner_crystal", "Brew the float potion", "minerguy",
 		std::vector<ItemRecord>{ItemRecord{"float_potion", 1}},
-		std::vector<ItemRecord>{ItemRecord{"flower_crystal", 3}, ItemRecord{"haste_crystal", 3}},
+		std::vector<ItemRecord>{ItemRecord{"flower_crystal", 3}, ItemRecord{"haste_crystal", 8}},
 	});
 
 	load();
