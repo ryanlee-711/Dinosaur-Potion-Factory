@@ -96,7 +96,28 @@ struct PlayMode : Mode {
 		std::string description = "";
 		std::vector<ItemRecord> required_items { };
 		int next_quest_index = -1;
+		bool take_items = false; // the dragon takes the items when you turn in (they must be in hand then)
 	};
+	static constexpr int SAVE_VERSION = 2;        // 2: intro quest added at index 0
+	static constexpr int INTRO_QUEST = 0;         // "Talk to the dragon"
+	static constexpr int LAST_ARROW_QUEST = 4;    // the quest arrow guides you up to (and including) this quest
+	int quest_item_count(item_id_t const &id) const; // in your inventory, extended potions counting twice
+
+	// intro: the dragon sneezes (floating "ACHOO!" and a screen shake) until you talk to it
+	static constexpr float SNEEZE_SECONDS = 2.2f;
+	static constexpr float SNEEZE_SHAKE_SECONDS = 0.8f;
+	float intro_time = 0.0f;
+	float next_sneeze = 1.5f;
+	float sneeze_timer = 0.0f;   // counts down while a sneeze plays
+	glm::vec2 last_view_min = glm::vec2(0.0f); // world pixel at the canvas's top-left last frame (for UI over the world)
+
+	// quest arrow (early quests): where the next step is, in world pixels; false when there's no arrow
+	bool quest_arrow_target(glm::vec2 *target) const;
+	void draw_quest_arrow(Sprites &sprites, glm::uvec2 drawable_size, float slot);
+	void draw_sneeze(Sprites &sprites, glm::uvec2 drawable_size, float slot);
+	bool arrow_active = false;
+	glm::vec2 arrow_target = glm::vec2(0.0f);
+	float arrow_refresh = 0.0f;
 	// list of quests now
 	int dragon_dialogue_index = 0;   // which of the dragon's hints for the current quest it says next
 	std::vector<Quest> quests;
@@ -177,6 +198,9 @@ struct PlayMode : Mode {
 		Rect rect;  // drawable (physical) pixels
 	};
 	std::vector< SlotView > ui_slots;  // hotbar slots first, then the open container's
+	// dragon smithing panel (right of the dragon's slots): what the inputs can make; click one to smith it
+	std::vector< std::pair< Rect, Recipe const * > > smith_options; // drawable pixels, set while drawing
+	Rect smith_panel_rect;
 
 	bool show_arrow = false;
 	Rect arrow_rect;
@@ -184,6 +208,7 @@ struct PlayMode : Mode {
 	bool ui_mouse_down = false;  // a left press landed on a slot and hasn't been released yet
 
 	void layout_ui_slots(glm::uvec2 drawable_size, float slot_size);
+	void draw_smith_panel(Sprites &sprites, glm::uvec2 drawable_size, float slot, glm::vec2 mouse); // mouse in drawable pixels
 	SlotView const *slot_at(glm::vec2 window_pos) const; // window (SDL event) coordinates
 	bool mouse_over_ui() const;           // pointing at a slot or holding a slot press: the world ignores mouse buttons
 	void show_slot_result(ItemCursor::Result result);

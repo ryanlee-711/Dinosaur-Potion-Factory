@@ -104,6 +104,8 @@ public:
     }
 
     void draw_hint(Sprites &batch, Load<Texture> &tex, float timer) const;
+    // the chest's sprite for a rotation (0 east, 1 north, 2 west, 3 south), also used for the placement preview
+    static void draw_chest(Sprites &batch, glm::vec2 top_left, int rotation, int frame, glm::u8vec4 tint);
     item_id_t const &get_machine_type() const { return def->machine_type; }
     bool is_active() const {
         return (def && def->machine_type == "altar") || (current_recipe && processing_timer > 0.0f);

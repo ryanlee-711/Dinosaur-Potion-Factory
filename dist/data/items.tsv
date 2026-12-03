@@ -1,7 +1,7 @@
 apple	Apple	Tasty fruit	assets/sprites/items/ingredients/apple.png	1	1		1
 apple_brew	Cider	Tasty drink	assets/sprites/items/potions/apple_juice.png						1
 apple_jam	Apple Jam	Tasty jam	assets/NEW_SPRITES/apple_jam.png
-ash	Ash	Useless	assets/sprites/items/ingredients/ash.png						1
+ash	Ash	Useless	assets/sprites/items/ingredients/ash.png
 base_potion	Base Potion	Base potion for almost everything else	assets/NEW_SPRITES/base_potion.png						1
 bittersweet_water	Bittersweet Water	Water with the essence of earth	assets/NEW_SPRITES/bittersweet_water.png						1
 blooming_brew	Blooming Brew	A spicy brew	assets/NEW_SPRITES/blooming_brew.png						1
@@ -104,7 +104,7 @@ fermenter	Fermenter	Ferments stuff	assets/sprites/items/placeables/fermenter_ico
 joiner	Joiner	join flow of items	assets/sprites/items/placeables/joiner_icon.png							1
 splitter	Splitter	split flow of items	assets/sprites/items/placeables/splitter_icon.png							1
 crossover	Crossover	crossover flow of items	assets/sprites/items/placeables/crossover_icon.png							1
-siphon	siphon	fills water	assets/sprites/items/placeables/siphon_icon.png						1
+siphon	Siphon	fills bottles with water (place it on water)	assets/sprites/items/placeables/siphon_icon.png							1	
 altar	Altar	rubbish bin	assets/sprites/items/placeables/altar_icon.png							1
 copper_ore	Copper Ore	Cu	assets/sprites/items/ingredients/copper_ore.png
 timber	Timber	Unused wood	assets/sprites/items/missing_no.png

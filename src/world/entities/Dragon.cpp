@@ -23,95 +23,57 @@ Dragon::Dragon() : inventory(3) {
 }
 
 
-void Dragon::update(FrameInput const &input, float elapsed, World const &world) {
-
-    // need absolute match for dragon smithing :-/
-    auto inputs_match = [this](Recipe const &recipe) {
+//enough of each input in the two input slots (other things in them don't matter), and room in the output slot
+bool Dragon::can_make(Recipe const &recipe) const {
+    for (ItemRecord const &item : recipe.items_in) {
+        int count = 0;
         for (int slot = 0; slot < 2; ++slot) {
-            if (inventory.get_slot_count(slot) <= 0) continue;
-            auto const &id = inventory.get_slot_id(slot);
-            if (std::none_of(recipe.items_in.begin(), recipe.items_in.end(),
-                    [&id](ItemRecord const &item) { return item.first == id; })) {
-                return false;
-            }
+            if (inventory.get_slot_id(slot) == item.first) count += inventory.get_slot_count(slot);
         }
-        for (ItemRecord const &item : recipe.items_in) {
-            int count = 0;
-            for (int slot = 0; slot < 2; ++slot) {
-                if (inventory.get_slot_id(slot) == item.first) {
-                    count += inventory.get_slot_count(slot);
-                }
-            }
-            if (count < item.second) return false;
-        }
-        if (inventory.get_slot_id(2) != "" && inventory.get_slot_id(2) != recipe.items_out.at(0).first && inventory.get_slot_count(2) > 0) return false;
-        return true;
-    };
+        if (count < item.second) return false;
+    }
+    for (ItemRecord const &item : recipe.items_out) {
+        if (inventory.space_for_in_slot_range(item.first, 2, 3) < item.second) return false;
+    }
+    return true;
+}
 
-    // Dragon Update:
-    // 1. Verify which recipe to use. If current_recipe is empty or no longer have enough items,
-    //    find the new recipe from the registry (and reset timer).
-    // 2. Decrement timer accordingly.
-    // 3. If timer timeouts, add that new item to matching output slots.
-
-    // step 1a. verify current_recipe
-
-    bool recipe_stale = false;
-    if (current_recipe == nullptr) {
-        recipe_stale = true;
-    } else {
-        if (!inputs_match(*current_recipe)) recipe_stale = true;
-        for (ItemRecord const &item : current_recipe->items_out) {
-            if (inventory.space_for(item.first) < item.second) {
-                recipe_stale = true;
-                break;
-            }
+std::vector< Recipe const * > Dragon::makeable() const {
+    std::vector< Recipe const * > list;
+    if (auto recipes = Recipe::get_recipes("dragon")) {
+        for (Recipe const &recipe : *recipes) {
+            if (can_make(recipe)) list.push_back(&recipe);
         }
     }
-    // if recipe is stale, current_recipe set to null
-    if (recipe_stale) {
+    return list;
+}
+
+void Dragon::request(Recipe const *recipe) {
+    if (recipe == nullptr || !can_make(*recipe)) return;
+    current_recipe = recipe;
+    processing_timer = recipe->time_cost;
+}
+
+void Dragon::update(FrameInput const &, float elapsed, World const &world) {
+    // smiths only the recipe the dwarf picked, once; drops the pick if its materials were taken out
+    if (current_recipe == nullptr) return;
+    if (!can_make(*current_recipe)) {
         current_recipe = nullptr;
         processing_timer = 0.0f;
-
-        // try to find a new recipe
-        auto recipes = Recipe::get_recipes("dragon");
-        if (recipes != nullptr) for (Recipe const &recipe : *recipes) {
-            bool ok = inputs_match(recipe);
-            // check that there is space for outputs
-            for (ItemRecord const &item : recipe.items_out) {
-                if (inventory.space_for(item.first) < item.second) {
-                    ok = false;
-                    break;
-                }
-            }
-            // if ok, then set recipe and break
-            if (ok) {
-                current_recipe = &recipe;
-                // also set timer
-                processing_timer = current_recipe->time_cost;
-                break;
-            }
-        }
+        return;
     }
+    processing_timer -= elapsed;
+    if (processing_timer > 0.0f) return;
 
-    // step 2. reduce processing_timer
-    if (current_recipe) {
-        processing_timer -= elapsed;
+    for (ItemRecord const &item : current_recipe->items_in) {
+        inventory.remove(item.first, item.second);
     }
-
-    // step 3. if processing timer timeouts, brew
-    if (current_recipe != nullptr && processing_timer <= 0.0f) {
-        processing_timer = current_recipe->time_cost;
-        for (ItemRecord const &item : current_recipe->items_in) {
-            inventory.remove(item.first, item.second);
-        }
-        // check that there is space for outputs
-        for (ItemRecord const &item : current_recipe->items_out) {
-            inventory.add_to_slot_range(item.first, item.second, 2, 3);
-            if (world.made_items) world.made_items->insert(item.first);
-        }
-        recipe_stale = true;
+    for (ItemRecord const &item : current_recipe->items_out) {
+        inventory.add_to_slot_range(item.first, item.second, 2, 3);
+        if (world.made_items) world.made_items->insert(item.first);
     }
+    current_recipe = nullptr;
+    processing_timer = 0.0f;
 }
 
 void Dragon::draw(Sprites &batch) const {
@@ -159,6 +121,10 @@ std::string Dragon::save() const {
     ss << uid;
     ss << ' ' << "dragon";
     ss << ' ' << position.x << ' ' << position.y;
+    for (size_t idx = 0; idx < inventory.size(); ++idx) {
+        item_id_t id = inventory.get_slot_id(int(idx));
+        ss << ' ' << (id.empty() ? "null" : id) << ' ' << inventory.get_slot_count(int(idx));
+    }
     return ss.str();
 }
 
@@ -167,7 +133,7 @@ void Dragon::load(std::string line) {
 
     /**
      * Store Format:
-     *   <uid> <pos.x> <pos.y>
+     *   <uid> dragon <pos.x> <pos.y> [<slot id> <count>] x3
      */
     uint32_t read_uid;
     std::string entity_type;
@@ -181,5 +147,13 @@ void Dragon::load(std::string line) {
 
     if (!(ss >> position.x >> position.y)) {
         throw std::runtime_error{"Didn't read position"};
+    }
+    // its smithing slots (optional: older saves don't have them)
+    for (size_t idx = 0; idx < inventory.size(); ++idx) {
+        item_id_t id;
+        int count = 0;
+        if (!(ss >> id >> count)) break;
+        if (id == "null") id = "";
+        inventory.set_slot(idx, id, count);
     }
 }

@@ -30,6 +30,15 @@ static Load< Texture > chest_texture(LoadTagDefault, []() -> Texture const * {
 	return new Texture(data_path("assets/chest.png"));
 });
 
+// the chest turned north / south: chest.png's frames rotated 90 degrees (16x32 each; row 0 north, row 1 south)
+static Load< Texture > chest_vertical_texture(LoadTagDefault, []() -> Texture const * {
+	return new Texture(data_path("assets/chest_vertical.png"));
+});
+
+static Load< Texture > altar_texture(LoadTagDefault, []() -> Texture const * {
+	return new Texture(data_path("assets/sprites/machines/altar.png")); //64x64 per rotation (4 rows)
+});
+
 static Load< Texture > distiller_texture(LoadTagDefault, []() -> Texture const * {
 	return new Texture(data_path("assets/sprites/machines/distiller.png"));
 });
@@ -142,23 +151,24 @@ static Load<MachineRegistry> machine_registry(LoadTagDefault,
             /* texture= */ chest_texture,
             /* draw_rect= */ Rect{0.0f, 0.0f, 32.0f, 16.0f},
             /* hitbox_rect= */ Rect{0.0f, 0.0f, 32.0f, 16.0f},
-            /* hitbox_rot_rect= */ Rect{0.0f, 0.0f, 32.0f, 16.0f},
+            /* hitbox_rot_rect= */ Rect{0.0f, -16.0f, 16.0f, 32.0f}, //(north/south: standing up)
             /* draw_offset= */ glm::vec2{0.0f, 0.0f},
             /* output_slot_begin= */ 0,
             /* output_slot_end= */ 10,
             /* num_sprite_rows= */ 4,
             /* num_sprite_columns= */ 4,
+            // items flow through the chest in the direction it faces: in at the back, out at the front
             /* port_locs_in = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{1, 0}, ivec2{2, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{1, 0}, ivec2{2, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},  //east: in on the left
+                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{0, 1}}},   //north: in at the bottom
+                std::vector<MachineDef::PortPair>{{ivec2{1, 0}, ivec2{2, 0}}},   //west: in on the right
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{0, -2}}}, //south: in at the top
             },
             /* port_locs_out = */ MachineDef::PortLocs{
                 std::vector<MachineDef::PortPair>{{ivec2{1, 0}, ivec2{2, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{0, -2}}},
                 std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{1, 0}, ivec2{2, 0}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{0, 1}}},
             },
             /* storage = */ true
         });
@@ -166,39 +176,12 @@ static Load<MachineRegistry> machine_registry(LoadTagDefault,
         machines->emplace("distiller", MachineDef{
             /* machine_type= */ "distiller",
             /* texture= */ distiller_texture,
-            /* draw_rect= */ Rect{0.0f, 0.0f, 48.0f, 64.0f},
-            /* hitbox_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
-            /* hitbox_rot_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
-            /* draw_offset= */ glm::vec2{0.0f, -48.0f},
-            /* output_slot_begin= */ 1,
-            /* output_slot_end= */ 3,
-            /* num_sprite_rows= */ 1,
-            /* num_sprite_columns= */ 4,
-            /* port_locs_in = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
-            },
-            /* port_locs_out = */ MachineDef::PortLocs{
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
-            },
-            /* storage = */ false,
-            /* sound_name = */ "machine.distiller.opus"
-        });
-
-        machines->emplace("fermenter", MachineDef{
-            /* machine_type= */ "fermenter",
-            /* texture= */ fermenter_texture,
             /* draw_rect= */ Rect{0.0f, 0.0f, 64.0f, 64.0f},
             /* hitbox_rect= */ Rect{0.0f, -16.0f, 64.0f, 32.0f},
             /* hitbox_rot_rect= */ Rect{0.0f, -16.0f, 64.0f, 32.0f},
             /* draw_offset= */ glm::vec2{0.0f, -48.0f},
-            /* output_slot_begin= */ 2,
-            /* output_slot_end= */ 4,
+            /* output_slot_begin= */ 1,
+            /* output_slot_end= */ 3,
             /* num_sprite_rows= */ 4,
             /* num_sprite_columns= */ 1,
             /* port_locs_in = */ MachineDef::PortLocs{
@@ -212,6 +195,33 @@ static Load<MachineRegistry> machine_registry(LoadTagDefault,
                 std::vector<MachineDef::PortPair>{{ivec2{3, 0}, ivec2{4, 0}}},
                 std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
                 std::vector<MachineDef::PortPair>{{ivec2{0, 0}, ivec2{-1, 0}}},
+            },
+            /* storage = */ false,
+            /* sound_name = */ "machine.distiller.opus"
+        });
+
+        machines->emplace("fermenter", MachineDef{
+            /* machine_type= */ "fermenter",
+            /* texture= */ fermenter_texture,
+            /* draw_rect= */ Rect{0.0f, 0.0f, 48.0f, 64.0f},
+            /* hitbox_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
+            /* hitbox_rot_rect= */ Rect{0.0f, -16.0f, 48.0f, 32.0f},
+            /* draw_offset= */ glm::vec2{0.0f, -48.0f},
+            /* output_slot_begin= */ 2,
+            /* output_slot_end= */ 4,
+            /* num_sprite_rows= */ 1,
+            /* num_sprite_columns= */ 4,
+            /* port_locs_in = */ MachineDef::PortLocs{
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{0, -1}, ivec2{-1, -1}}},
+            },
+            /* port_locs_out = */ MachineDef::PortLocs{
+                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
+                std::vector<MachineDef::PortPair>{{ivec2{2, -1}, ivec2{3, -1}}, {ivec2{1, 0}, ivec2{1, 1}}},
             },
             /* storage = */ false,
             /* sound_name = */ "machine.fermenter.opus"
@@ -246,15 +256,15 @@ static Load<MachineRegistry> machine_registry(LoadTagDefault,
 
         machines->emplace("altar", MachineDef{
             /* machine_type= */ "altar",
-            /* texture= */ fermenter_texture,
-            /* draw_rect= */ Rect{0.0f, 0.0f, 48.0f, 64.0f},
+            /* texture= */ altar_texture,
+            /* draw_rect= */ Rect{0.0f, 0.0f, 64.0f, 64.0f}, //(64 wide: the pipe stubs stick out a tile's edge on each side)
             /* hitbox_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
             /* hitbox_rot_rect= */ Rect{0.0f, -32.0f, 48.0f, 48.0f},
-            /* draw_offset= */ glm::vec2{0.0f, -48.0f},
+            /* draw_offset= */ glm::vec2{-8.0f, -48.0f},
             /* output_slot_begin= */ 1, //(the empty bottles the altar gives back)
             /* output_slot_end= */ 2,
             /* num_sprite_rows= */ 4,
-            /* num_sprite_columns= */ 4,
+            /* num_sprite_columns= */ 1,
             /* port_locs_in = */ MachineDef::PortLocs{
                 std::vector<MachineDef::PortPair>{MachineDef::PortPair{ivec2{0, -1}, ivec2{-1, -1}}},
                 std::vector<MachineDef::PortPair>{MachineDef::PortPair{ivec2{0, -1}, ivec2{-1, -1}}},
@@ -526,10 +536,23 @@ void Machine::draw(Sprites &batch) const {
 
     glm::vec2 top_left = glm::round(position) + def->draw_offset;
     if (shake_timer > 0.0f) top_left.x += (std::fmod(shake_timer, 0.06f) < 0.03f) ? 1.0f : -1.0f; //wobble from a pickaxe hit
+    if (def->machine_type == "chest") {
+        draw_chest(batch, top_left, int(rot2idx(rotation)), frame, glm::u8vec4(0xff));
+        return;
+    }
     // Some sheets only provide one orientation; reuse it for every rotation.
     size_t row = rot2idx(rotation) % def->num_sprite_rows;
     batch.draw(*def->texture, Rect{def->texture_rect.w * frame, def->texture_rect.h * row, def->texture_rect.w, def->texture_rect.h}, top_left);
 
+}
+
+void Machine::draw_chest(Sprites &batch, glm::vec2 top_left, int rotation, int frame, glm::u8vec4 tint) {
+    rotation = ((rotation % 4) + 4) % 4;
+    if (rotation % 2 == 0) { //east (row 0) / west (row 1): lying down, 32x16
+        batch.draw(*chest_texture, Rect{32.0f * float(frame), rotation == 0 ? 0.0f : 16.0f, 32.0f, 16.0f}, top_left, tint);
+    } else { //north (row 0) / south (row 1): standing up, 16x32, over this tile and the one above
+        batch.draw(*chest_vertical_texture, Rect{16.0f * float(frame), rotation == 1 ? 0.0f : 32.0f, 16.0f, 32.0f}, top_left + glm::vec2(0.0f, -16.0f), tint);
+    }
 }
 
 void Machine::draw_hint(Sprites &batch, Load<Texture> &tex, float timer) const {

@@ -43,6 +43,7 @@
 #include <random>
 #include <iostream>
 #include <sstream>
+#include <unordered_set>
 #include <fstream>
 
 using GameConfig::TILE_SIZE;
@@ -191,60 +192,72 @@ PlayMode::PlayMode() : map(data_path("maps/world.map")), text_buffer(data_path("
 	player.position = Tilemap::tile_center(glm::ivec2{136, 52}) + glm::vec2(0.0f, TILE_SIZE * 0.25f);
 	player.uid = 15213;
 
-	// recipe book: one page per recipe that makes a potion
-	for (Recipe const *recipe : Recipe::all())
+	// recipe book: one page per potion, showing the first recipe that makes it (other ways are listed on that page)
 	{
-		if (recipe->items_out.empty())
-			continue;
-		if (Item::tags_of(recipe->items_out[0].first) & ItemTag::Potion)
-			book_recipes.push_back(recipe);
+		std::unordered_set< item_id_t > seen;
+		for (Recipe const *recipe : Recipe::all())
+		{
+			if (recipe->items_out.empty())
+				continue;
+			item_id_t const &out = recipe->items_out[0].first;
+			if ((Item::tags_of(out) & ItemTag::Potion) && seen.insert(out).second)
+				book_recipes.push_back(recipe);
+		}
 	}
 
 	// initialize quest
+	// (indices matter: dialogue.tsv has the dragon's lines per quest as "quest<index>", and saves store the index.
+	//  Save version 2 added the intro at 0; version 1 saves are shifted by one when loaded.)
+	quests.emplace_back( //INTRO_QUEST
+			Quest{"The dragon is calling you.\nWalk up to it and press E.",
+						std::vector<ItemRecord>{},
+						1});
+
 	quests.emplace_back(
 			Quest{"Collect drupes, crush them, and brew a drink.\nE: interact, F: drink, Shift: sprint, Tab: Open Inventory",
 						std::vector<ItemRecord>{ItemRecord{"drupe", 3}, ItemRecord{"crushed_drupe", 3}, ItemRecord{"drupe_drink", 1}},
-						1});
+						2});
 
 	quests.emplace_back(
 			Quest{"Use pickaxe to break & pick up furnace.",
 						std::vector<ItemRecord>{ItemRecord{"pickaxe", 1}, ItemRecord{"furnace", 1}},
-						2});
+						3});
 
 	quests.emplace_back(
 			Quest{"Give the dragon some copper ores to create pipes.",
 						std::vector<ItemRecord>{ItemRecord{"copper_ore", 10}, ItemRecord{"pipe", 5}},
-						3});
-
-	quests.emplace_back(
-			Quest{"Brew stronger potion from dried lichen and drupe crush.",
-						std::vector<ItemRecord>{ItemRecord{"dried_lichen", 5}, ItemRecord{"red_potion", 1}, ItemRecord{"strength_potion", 1}},
 						4});
 
 	quests.emplace_back(
+			Quest{"Brew a Strength Potion: bake lichen, grind it,\nbrew it with water, then add crushed drupes.",
+						std::vector<ItemRecord>{ItemRecord{"strength_potion", 1}},
+						5});
+
+	// from here on the dragon takes what it asked for
+	quests.emplace_back(
 			Quest{"Semi-automate strength potion!?",
 						std::vector<ItemRecord>{ItemRecord{"strength_potion", 8}},
-						5});
+						6, true});
 
 	quests.emplace_back(
 			Quest{"Get some haste potions",
 						std::vector<ItemRecord>{ItemRecord{"haste_potion", 8}},
-						6});
+						7, true});
 
 	quests.emplace_back(
 			Quest{"Get some float potions",
 						std::vector<ItemRecord>{ItemRecord{"float_potion", 8}},
-						7});
+						8, true});
 
 	quests.emplace_back(
 			Quest{"Get some warmth potions",
 						std::vector<ItemRecord>{ItemRecord{"warmth_potion", 8}},
-						8});
+						9, true});
 
 	quests.emplace_back(
 			Quest{"Get the ultimate elixir of life",
 						std::vector<ItemRecord>{ItemRecord{"elixir", 1}},
-						-1});
+						-1, true});
 
 	for (size_t i = 0; i < 10; ++i)
 		quest_goals_cleared.emplace_back(false);
@@ -391,6 +404,26 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 				return true;
 		}
 
+		if (evt.button.button == SDL_BUTTON_LEFT && inventory_open && smith_panel_rect.w > 0.0f)
+		{
+			// dragon smithing panel: clicking a machine smiths one of it
+			glm::vec2 p = glm::vec2(evt.button.x, evt.button.y) * window_scale;
+			for (auto const &[rect, recipe] : smith_options)
+			{
+				if (rect.contains(p))
+				{
+					if (auto *dragon = dynamic_cast< Dragon * >(opened_entity))
+						dragon->request(recipe);
+					break;
+				}
+			}
+			if (smith_panel_rect.contains(p))
+			{
+				ui_mouse_down = true;
+				return true;
+			}
+		}
+
 		if (SlotView const *hit = slot_at(glm::vec2(evt.button.x, evt.button.y)); hit != nullptr)
 		{
 			if (!inventory_open)
@@ -422,6 +455,25 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 void PlayMode::update(float elapsed)
 {
 	hint_time += elapsed;
+
+	arrow_refresh -= elapsed;
+	if (arrow_refresh <= 0.0f)
+	{
+		arrow_refresh = 0.25f;
+		arrow_active = quest_arrow_target(&arrow_target);
+	}
+
+	// intro: the dragon sneezes (shaking the screen) now and then until you go talk to it
+	if (sneeze_timer > 0.0f) sneeze_timer = std::max(0.0f, sneeze_timer - elapsed);
+	if (active_quest == INTRO_QUEST)
+	{
+		intro_time += elapsed;
+		if (sneeze_timer <= 0.0f && intro_time >= next_sneeze)
+		{
+			sneeze_timer = SNEEZE_SECONDS;
+			next_sneeze = intro_time + 20.0f;
+		}
+	}
 
 	// peaks: snow keeps falling; the world dims a bit while you're up there with no warmth
 	weather_time += elapsed;
@@ -687,11 +739,11 @@ void PlayMode::update(float elapsed)
 		int req_idx = 0;
 		for (auto &record : quest.required_items)
 		{
-			// Counting extended potions twice
-			if (inventory.count(record.first) + 2 * inventory.count("extended_" + record.first) >= record.second)
-			{
-				quest_goals_cleared[req_idx] = true;
-			}
+			// Counting extended potions twice. Quests that take the items need them in hand when you turn in;
+			// the others are checklists (once made, a step stays done).
+			bool have = quest_item_count(record.first) >= record.second;
+			if (quest.take_items) quest_goals_cleared[req_idx] = have;
+			else if (have) quest_goals_cleared[req_idx] = true;
 			req_idx++;
 		}
 	}
@@ -938,7 +990,8 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 		return true;
 	};
 
-	if (id == "chest" && check_tile_empty(glm::ivec2{1, 0}, glm::ivec2{1, 0}))
+	if (id == "chest" && (variety % 2 == 0 ? check_tile_empty(glm::ivec2{0, 0}, glm::ivec2{1, 0})    //east/west: lying down
+	                                        : check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{0, 0}))) //north/south: standing up
 	{
 		add_machine(entities, world_pos, "chest");
 	}
@@ -983,10 +1036,10 @@ bool PlayMode::place_machine(item_id_t const &id, glm::vec2 world_pos) {
 			ptr->work_mode = Splitter::WorkMode::CROSSOVER;
 		}
 	}
-	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{3, 0}))
+	else if (id == "fermenter" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{2, 0})) //(3x2: barrel sprite)
 	{
 		add_machine(entities, world_pos, "fermenter");
-	} else if (id == "distiller" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{2, 0})) {
+	} else if (id == "distiller" && check_tile_empty(glm::ivec2{0, -1}, glm::ivec2{3, 0})) { //(4x2: still sprite)
 		add_machine(entities, world_pos, "distiller");
 	} else if (id == "altar" && check_tile_empty(glm::ivec2{0, -2}, glm::ivec2{2, 0})) {
 		add_machine(entities, world_pos, "altar"); //(smithed by the dragon; had no way to be placed)
@@ -1212,7 +1265,13 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 
 	// aim the camera at the dwarf's body rather than their feet:
 	camera.follow(player.position - glm::vec2(0.0f, PLAYER_FRAME_H * 0.5f), map.size_px(), canvas.size);
+	if (float shake = sneeze_timer - (SNEEZE_SECONDS - SNEEZE_SHAKE_SECONDS); shake > 0.0f)
+	{
+		float k = shake / SNEEZE_SHAKE_SECONDS; //1 at the start of the sneeze, fading to 0
+		camera.center += glm::round(glm::vec2(std::sin(sneeze_timer * 83.0f) * 4.0f, std::cos(sneeze_timer * 71.0f) * 3.0f) * k);
+	}
 	glm::vec2 view_min = camera.view_min(canvas.size);
+	last_view_min = view_min;
 	glm::vec2 view_max = camera.view_max(canvas.size);
 
 	canvas.bind();
@@ -1430,7 +1489,11 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			// for placeable machines, draw a ghost sprite over
 			item_id_t preview_id = inventory.get_slot_id(hotbar_selected);
 			if (preview_id == "golem") preview_id = "fuelbox";
-			if (auto def = MachineDef::get(preview_id))
+			if (preview_id == "chest")
+			{
+				Machine::draw_chest(batch, Tilemap::tile_topleft(hovered_coord), variety % 4, 0, glm::u8vec4{0xff, 0xff, 0xff, 0x40});
+			}
+			else if (auto def = MachineDef::get(preview_id))
 			{
 				Rect rect = def->texture_rect;
 				rect.y += def->texture_rect.h * ((variety % 4) % def->num_sprite_rows);
@@ -1523,6 +1586,8 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 				draw_arrow(ui_batch, arrow_rect, progress, glm::u8vec4(0x55, 0x55, 0x55, 0xff), glm::u8vec4(0xff, 0xff, 0xff, 0xff));
 			}
 
+			draw_smith_panel(ui_batch, drawable_size, slot, mouse_window * window_scale);
+
 			if (!message.empty() && !ui_slots.empty())
 			{
 				// interaction message, just above the topmost row
@@ -1596,6 +1661,9 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 		glm::mat4 screen_to_clip = glm::ortho(0.0f, float(drawable_size.x), float(drawable_size.y), 0.0f);
 		DrawLines lines(screen_to_clip);
 		ui_batch.begin(screen_to_clip);
+		float slot = 16.0f * float(canvas.scale);
+		draw_sneeze(ui_batch, drawable_size, slot);
+		draw_quest_arrow(ui_batch, drawable_size, slot);
 		draw_quest_ui(ui_batch, lines, drawable_size);
 		ui_batch.end();
 	}
@@ -1844,8 +1912,8 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 		float header_h = std::floor(body_h * 1.15f);
 		text("Ingredients", x, y, header_h, BOOK_INK);
 		float underline = std::max(1.0f, std::floor(slot / 16.0f));
-		sprites.fill_rect(Rect{x, y + std::floor(body_h * 0.25f), text_px("Ingredients", header_h), underline}, BOOK_INK);
-		y += line;
+		sprites.fill_rect(Rect{x, y + header_h + underline, text_px("Ingredients", header_h), underline}, BOOK_INK);
+		y += std::floor(line * 1.4f); //(room under the underline)
 
 		float bullet = std::floor(body_h * 1.4f);
 		for (ItemRecord const &in : recipe.items_in)
@@ -1853,8 +1921,8 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 			Item const *ingredient = Item::get(in.first);
 			if (ingredient)
 			{
-				// centered on the text's middle (the text sits between y - body_h and y)
-				Rect bullet_rect{x, std::floor(y - body_h * 0.5f - bullet * 0.5f), bullet, bullet};
+				// centered on the text's middle (the text is drawn from its top: it sits between y and y + body_h)
+				Rect bullet_rect{x, std::floor(y + body_h * 0.5f - bullet * 0.5f), bullet, bullet};
 				sprites.draw(*ingredient->texture, sprite_src, bullet_rect);
 			}
 			std::string str = std::to_string(in.second) + " x " + (ingredient ? ingredient->name : in.first);
@@ -1867,6 +1935,40 @@ void PlayMode::draw_book_page(Sprites &sprites, DrawLines &lines, Recipe const &
 		Item const *machine = Item::get(recipe.machine_id);
 		std::string machine_name = machine ? machine->name : recipe.machine_id;
 		text("Made in: " + machine_name + " (" + std::to_string(int(recipe.time_cost)) + "s)", x, y, body_h, BOOK_INK);
+
+		//--- other recipes that make the same potion, one short line each ("or: 4 Haste Crystal + Water") ---
+		float small_h = std::floor(body_h * 0.85f);
+		float max_w = page.x + page.w - pad - x;
+		float bottom = page.y + page.h - pad - small_h * 2.0f; //(stay above the page number)
+		bool header = false;
+		for (Recipe const *other : Recipe::all())
+		{
+			if (other == &recipe || other->items_out.empty() || other->items_out[0].first != potion)
+				continue;
+			if (!header)
+			{
+				y += std::floor(line * 1.2f);
+				if (y > bottom) break;
+				text("Other ways to make it:", x, y, small_h, BOOK_FADED);
+				header = true;
+			}
+			std::string str = "or:";
+			for (size_t i = 0; i < other->items_in.size(); ++i)
+			{
+				Item const *in = Item::get(other->items_in[i].first);
+				str += (i ? " + " : " ") + std::to_string(other->items_in[i].second) + " " + (in ? in->name : other->items_in[i].first);
+			}
+			if (other->machine_id != recipe.machine_id)
+			{
+				Item const *m = Item::get(other->machine_id);
+				str += " (" + (m ? m->name : other->machine_id) + ")";
+			}
+			y += std::floor(small_h * 1.5f);
+			if (y > bottom) break;
+			// shrink a long line to fit the page
+			float h = std::min(small_h, std::floor(small_h * max_w / std::max(1.0f, text_px(str, small_h))));
+			text(str, x, y, std::max(h, 6.0f), BOOK_INK);
+		}
 	}
 
 	//--- page number, bottom center ---
@@ -1937,11 +2039,199 @@ void PlayMode::clear_quest()
 		if (!quest_goals_cleared[req_idx])
 			return;
 	}
-	// should be cleared. proceed to next task
+	// should be cleared. The dragon takes what it asked for (only quests marked take_items: the early ones
+	// are checklists, and you still need their pickaxe, furnace and pipes)
+	Quest const &quest = quests[active_quest];
+	if (quest.take_items)
+	{
+		for (ItemRecord const &record : quest.required_items)
+		{
+			if (Item::get(record.first) == nullptr) continue;
+			if (quest_item_count(record.first) < record.second) return; //(not in hand anymore)
+		}
+		for (ItemRecord const &record : quest.required_items)
+		{
+			if (Item::get(record.first) == nullptr) continue;
+			int need = record.second;
+			int plain = std::min(need, inventory.count(record.first));
+			if (plain > 0) inventory.remove(record.first, plain);
+			need -= plain;
+			if (need > 0) inventory.remove("extended_" + record.first, (need + 1) / 2); //(an extended one counts as two)
+		}
+	}
 	for (size_t i = 0; i < quest_goals_cleared.size(); ++i)
 		quest_goals_cleared[i] = false;
 
-	active_quest = quests[active_quest].next_quest_index;
+	active_quest = quest.next_quest_index;
+}
+
+// =================== Quest arrow and intro sneeze ====================== //
+
+bool PlayMode::quest_arrow_target(glm::vec2 *target) const {
+	if (active_quest < 0 || active_quest > LAST_ARROW_QUEST) return false;
+
+	// the nearest entity that passes 'pick' (its hitbox center), or nothing
+	auto nearest = [&](auto const &pick) -> Entity const * {
+		Entity const *best = nullptr;
+		float best_d = 1e30f;
+		for (auto const &e : entities) {
+			if (e->removed || !pick(e.get())) continue;
+			float d = glm::distance(e->position, player.position);
+			if (d < best_d) { best_d = d; best = e.get(); }
+		}
+		return best;
+	};
+	auto machine = [&](char const *type) {
+		return nearest([type](Entity const *e) { auto m = dynamic_cast< Machine const * >(e); return m && m->get_machine_type() == type; });
+	};
+	auto dragon = [&]() { return nearest([](Entity const *e) { return dynamic_cast< Dragon const * >(e) != nullptr; }); };
+	auto ground_item = [&](char const *id) {
+		return nearest([id](Entity const *e) {
+			auto *item = dynamic_cast< ItemEntity const * >(e);
+			return item && const_cast< ItemEntity * >(item)->get_inventory()->get_slot_id(0) == id;
+		});
+	};
+	auto saved_as = [&](char const *type) { //ore veins, lichen rocks: their type is in their save line
+		std::string key = std::string(" ") + type + " ";
+		return nearest([key](Entity const *e) {
+			if (!dynamic_cast< OreVein const * >(e) && !dynamic_cast< Forageable const * >(e)) return false;
+			return e->save().find(key) != std::string::npos;
+		});
+	};
+	auto drupes = [&]() { //an apple tree (or drupes lying around, if they're closer)
+		Entity const *tree = nearest([](Entity const *e) { return dynamic_cast< AppleTree const * >(e) != nullptr; });
+		Entity const *loose = ground_item("drupe");
+		if (loose && (!tree || glm::distance(loose->position, player.position) < glm::distance(tree->position, player.position))) return loose;
+		return tree;
+	};
+	// how many of an item you have, counting what's inside machines (it's on its way)
+	auto stock = [&](char const *id) {
+		int n = inventory.count(id);
+		for (auto const &e : entities) {
+			if (auto m = dynamic_cast< Machine const * >(e.get())) n += const_cast< Machine * >(m)->get_inventory()->count(id);
+		}
+		return n;
+	};
+	auto done = [&](size_t goal) { return goal < quest_goals_cleared.size() && quest_goals_cleared[goal]; };
+
+	Entity const *to = nullptr;
+	switch (active_quest) {
+	case 0: //talk to the dragon
+		to = dragon();
+		break;
+	case 1: //drupes -> crusher -> brewer
+		if (done(0) && done(1) && done(2)) to = dragon();
+		else if (!done(0)) to = drupes();
+		else if (!done(1)) to = machine("crusher");
+		else to = machine("brewer");
+		break;
+	case 2: //pickaxe, then the furnace
+		if (!done(0)) to = ground_item("pickaxe");
+		else if (!done(1)) to = machine("furnace");
+		else to = dragon();
+		break;
+	case 3: //copper, then the dragon smiths pipes
+		if (!done(0)) to = saved_as("copper_vein");
+		else to = dragon();
+		break;
+	case 4: //lichen -> furnace -> crusher -> brewer (+ water) ; drupes -> crusher ; -> brewer
+		if (stock("strength_potion") > 0 || done(0)) to = dragon();
+		else if (stock("base_potion") + stock("extended_base_potion") > 0) {
+			if (stock("crushed_drupe") >= 4) to = machine("brewer");
+			else if (stock("drupe") > 0) to = machine("crusher");
+			else to = drupes();
+		}
+		else if (stock("lichen_powder") >= 4) to = machine("brewer");
+		else if (stock("cooked_lichen") > 0) to = machine("crusher");
+		else if (stock("lichen") > 0) to = machine("furnace");
+		else to = saved_as("lichen_rock");
+		break;
+	}
+	if (to == nullptr) return false;
+	Rect box = to->hitbox();
+	*target = box.min() + 0.5f * glm::vec2(box.w, box.h);
+	return true;
+}
+
+// a pixel-art arrow pointing along 'dir' (unit), centered at 'center' (drawable pixels); 'px' = size of one art pixel
+static void draw_pointer(Sprites &sprites, glm::vec2 center, glm::vec2 dir, float px) {
+	glm::vec2 side(-dir.y, dir.x);
+	auto inside = [&](glm::vec2 p) { //p in art pixels, arrow pointing +x: shaft then a triangle head
+		float along = glm::dot(p, dir), across = glm::dot(p, side);
+		if (along >= -6.0f && along <= 1.0f && std::abs(across) <= 1.8f) return true;
+		return along > 1.0f && along <= 7.0f && std::abs(across) <= (7.0f - along) * 0.85f;
+	};
+	for (int y = -8; y <= 8; ++y) {
+		for (int x = -8; x <= 8; ++x) {
+			glm::vec2 p(float(x) + 0.5f, float(y) + 0.5f);
+			bool in = inside(p);
+			bool edge = !in && (inside(p + glm::vec2(1, 0)) || inside(p - glm::vec2(1, 0)) || inside(p + glm::vec2(0, 1)) || inside(p - glm::vec2(0, 1)));
+			if (!in && !edge) continue;
+			// (UI tints are linear: this shows as a warm yellow)
+			glm::u8vec4 color = in ? glm::u8vec4(0xff, 0xc8, 0x14, 0xff) : glm::u8vec4(0x10, 0x08, 0x00, 0xff);
+			sprites.fill_rect(Rect{std::floor(center.x + float(x) * px), std::floor(center.y + float(y) * px), px, px}, color);
+		}
+	}
+}
+
+void PlayMode::draw_quest_arrow(Sprites &sprites, glm::uvec2 drawable_size, float slot) {
+	if (!arrow_active || inventory_open || book_open || dialogue.open) return;
+	if (glm::distance(player.position, arrow_target) < 40.0f) return; //you're there
+
+	float px = float(canvas.scale);
+	glm::vec2 screen(drawable_size);
+	glm::vec2 offset = glm::floor((screen - glm::vec2(canvas.size) * px) * 0.5f);
+	auto to_screen = [&](glm::vec2 world) { return offset + (world - last_view_min) * px; };
+
+	glm::vec2 target = to_screen(arrow_target);
+	glm::vec2 from = to_screen(player.position - glm::vec2(0.0f, PLAYER_FRAME_H * 0.5f));
+	float margin = slot * 0.9f;
+	float bottom = screen.y; //(stays above the hotbar)
+	for (SlotView const &view : ui_slots) bottom = std::min(bottom, view.rect.y);
+	Rect area{margin, margin, screen.x - 2.0f * margin, bottom - slot * 0.4f - margin - margin};
+	float bob = std::sin(hint_time * 5.0f) * px * 1.5f;
+
+	if (area.contains(target)) {
+		// on screen: hovering over the objective, pointing down at it
+		glm::vec2 at = target - glm::vec2(0.0f, slot * 1.4f + bob);
+		draw_pointer(sprites, at, glm::vec2(0.0f, 1.0f), px);
+		return;
+	}
+	// off screen: on the edge of the screen, in the direction of the objective
+	glm::vec2 dir = target - from;
+	if (glm::length(dir) < 1.0f) return;
+	dir = glm::normalize(dir);
+	glm::vec2 lo = area.min(), hi = area.max();
+	float t = 1e30f;
+	for (int axis = 0; axis < 2; ++axis) {
+		if (dir[axis] > 1e-4f) t = std::min(t, (hi[axis] - from[axis]) / dir[axis]);
+		if (dir[axis] < -1e-4f) t = std::min(t, (lo[axis] - from[axis]) / dir[axis]);
+	}
+	glm::vec2 at = glm::clamp(from + dir * t, lo, hi) - dir * bob;
+	draw_pointer(sprites, at, dir, px);
+}
+
+void PlayMode::draw_sneeze(Sprites &sprites, glm::uvec2 drawable_size, float slot) {
+	if (sneeze_timer <= 0.0f) return;
+	Entity const *dragon = nullptr;
+	for (auto const &e : entities) if (dynamic_cast< Dragon const * >(e.get())) { dragon = e.get(); break; }
+	if (dragon == nullptr) return;
+
+	float t = 1.0f - sneeze_timer / SNEEZE_SECONDS; //0..1 over the sneeze
+	float px = float(canvas.scale);
+	glm::vec2 offset = glm::floor((glm::vec2(drawable_size) - glm::vec2(canvas.size) * px) * 0.5f);
+	// from the dragon's mouth, drifting up and fading out (its head is near the top of the screen from the spawn)
+	glm::vec2 head = dragon->position + glm::vec2(64.0f, -34.0f - 22.0f * t);
+	glm::vec2 at = offset + (head - last_view_min) * px;
+	float size = std::floor(slot * (0.9f + 0.4f * std::min(1.0f, t * 4.0f)));
+	std::string text = "ACHOO!";
+	float w = text_px(text, size);
+	uint8_t alpha = uint8_t(255.0f * std::clamp((1.0f - t) * 2.5f, 0.0f, 1.0f));
+	draw_text_outlined(sprites, text, glm::floor(at - glm::vec2(w * 0.5f, size)), glm::u8vec4(0xff, 0xff, 0xff, alpha), int(size), std::max(1.0f, px));
+}
+
+int PlayMode::quest_item_count(item_id_t const &id) const {
+	return inventory.count(id) + 2 * inventory.count("extended_" + id);
 }
 
 bool PlayMode::main_quest_ready() const {
@@ -2009,6 +2299,12 @@ void PlayMode::open_dialogue(Entity *entity) {
 		dialogue.npc = "dragon";
 		dialogue.speaker = Dialogue::name("dragon");
 		dragon_dialogue_index = 0;
+		if (active_quest == INTRO_QUEST) {
+			active_quest = quests[INTRO_QUEST].next_quest_index;
+			for (size_t i = 0; i < quest_goals_cleared.size(); ++i) quest_goals_cleared[i] = false;
+			say(Dialogue::lines("dragon", "intro"), dialogue_menu());
+			return;
+		}
 		clear_quest();
 		auto const &hints = Dialogue::lines("dragon", "quest" + std::to_string(active_quest));
 		say(std::vector<std::string>{hints.empty() ? std::string("...") : hints[0]}, dialogue_menu());
@@ -2417,6 +2713,82 @@ void PlayMode::layout_ui_slots(glm::uvec2 drawable_size, float slot)
 	}
 }
 
+void PlayMode::draw_smith_panel(Sprites &sprites, glm::uvec2 drawable_size, float slot, glm::vec2 mouse)
+{
+	smith_options.clear();
+	smith_panel_rect = Rect{};
+	auto *dragon = dynamic_cast< Dragon * >(opened_entity);
+	if (dragon == nullptr || !inventory_open || ui_slots.empty())
+		return;
+
+	// to the right of everything in the open inventory, as high as the dragon's slots
+	float right = 0.0f, top = float(drawable_size.y);
+	for (SlotView const &view : ui_slots)
+	{
+		right = std::max(right, view.rect.x + view.rect.w);
+		if (view.inventory == opened_inventory) top = std::min(top, view.rect.y);
+	}
+	std::vector< Recipe const * > list = dragon->makeable();
+	if (dragon->requested() && std::find(list.begin(), list.end(), dragon->requested()) == list.end())
+		list.insert(list.begin(), dragon->requested());
+
+	float pad = std::floor(slot * 0.3f);
+	float text_h = std::floor(slot * 0.36f);
+	float small_h = std::floor(slot * 0.28f);
+	float row_h = std::floor(slot * 1.0f);
+	float icon = std::floor(slot * 0.7f);
+	float width = std::floor(slot * 6.5f);
+	float x = std::floor(right + slot * 0.9f);
+	x = std::min(x, float(drawable_size.x) - width - pad);
+	float header_h = std::floor(text_h * 1.8f);
+	float height = pad + header_h + float(std::max< size_t >(list.size(), 1)) * row_h + pad;
+	float y = std::max(pad, top - pad);
+	smith_panel_rect = Rect{x, y, width, height};
+
+	sprites.fill_rect(smith_panel_rect, glm::u8vec4(0x10, 0x10, 0x18, 0xd0));
+	draw_text_line(sprites, "Smith:  (click one)", glm::vec2(x + pad, y + pad), glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), int(text_h));
+	float row_y = y + pad + header_h;
+
+	if (list.empty())
+	{
+		draw_text_line(sprites, "Nothing yet. Put materials in", glm::vec2(x + pad, row_y + small_h * 0.3f), glm::u8vec4(0xaa, 0xaa, 0xaa, 0xff), int(small_h));
+		draw_text_line(sprites, "the two slots on the left.", glm::vec2(x + pad, row_y + small_h * 1.6f), glm::u8vec4(0xaa, 0xaa, 0xaa, 0xff), int(small_h));
+		return;
+	}
+
+	for (Recipe const *recipe : list)
+	{
+		Rect row{x + pad * 0.5f, row_y, width - pad, row_h - std::floor(slot * 0.1f)};
+		bool working = (dragon->requested() == recipe);
+		bool hovered = row.contains(mouse);
+		sprites.fill_rect(row, hovered ? glm::u8vec4(0x44, 0x44, 0x5a, 0xff) : glm::u8vec4(0x26, 0x26, 0x32, 0xff));
+		if (working) //fills up while the dragon works on it
+			sprites.fill_rect(Rect{row.x, row.y, std::floor(row.w * dragon->get_progress()), row.h}, glm::u8vec4(0x6a, 0x5a, 0x22, 0xff));
+
+		item_id_t const &out_id = recipe->items_out.empty() ? item_id_t{} : recipe->items_out[0].first;
+		Item const *out = Item::get(out_id);
+		if (out && out->texture)
+			sprites.draw(*out->texture, Rect{0.0f, 0.0f, 16.0f, 16.0f}, Rect{row.x + pad * 0.5f, std::floor(row.y + (row.h - icon) * 0.5f), icon, icon});
+		std::string name = out ? out->name : out_id;
+		if (!recipe->items_out.empty() && recipe->items_out[0].second > 1)
+			name += " x" + std::to_string(recipe->items_out[0].second);
+		float tx = row.x + pad + icon;
+		draw_text_line(sprites, name, glm::vec2(tx, row.y + std::floor(row.h * 0.12f)), glm::u8vec4(0xff, 0xff, 0xff, 0xff), int(text_h));
+		std::string cost;
+		for (ItemRecord const &in : recipe->items_in)
+		{
+			Item const *item = Item::get(in.first);
+			if (!cost.empty()) cost += " + ";
+			cost += std::to_string(in.second) + " " + (item ? item->name : in.first);
+		}
+		if (working) cost = "Smithing...";
+		draw_text_line(sprites, cost, glm::vec2(tx, row.y + std::floor(row.h * 0.55f)), glm::u8vec4(0xbb, 0xbb, 0xbb, 0xff), int(small_h));
+
+		smith_options.emplace_back(row, recipe);
+		row_y += row_h;
+	}
+}
+
 PlayMode::SlotView const *PlayMode::slot_at(glm::vec2 window_pos) const
 {
 	// window coordinates -> drawable pixels (Retina)
@@ -2638,7 +3010,7 @@ void PlayMode::save()
 	// int version, quest_idx, quest_req_count;
 	// (active_quest is -1 once every main quest is done: no requirements then)
 	size_t quest_req_count = (active_quest >= 0 && size_t(active_quest) < quests.size()) ? quests[active_quest].required_items.size() : 0;
-	fs << 1 << ' ' << active_quest << ' ' << quest_req_count;
+	fs << SAVE_VERSION << ' ' << active_quest << ' ' << quest_req_count;
 
 	// [QUEST_REQS]
 	for (size_t idx = 0; idx < quest_req_count; ++idx) {
@@ -2703,6 +3075,7 @@ void PlayMode::load()
 		quest_goals_cleared.clear();
 		std::istringstream ss(line);
 		ss >> version >> active_quest >> quest_req_count;
+		if (version < 2 && active_quest >= 0) active_quest += 1; //(version 2 added the intro quest at index 0)
 		for (int idx = 0; idx < quest_req_count; ++idx)
 		{
 			int flag;
