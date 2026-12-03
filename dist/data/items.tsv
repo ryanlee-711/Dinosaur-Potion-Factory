@@ -1,6 +1,3 @@
-apple	Apple	Tasty fruit	assets/sprites/items/ingredients/apple.png	1	1		1
-apple_brew	Cider	Tasty drink	assets/sprites/items/potions/apple_juice.png						1
-apple_jam	Apple Jam	Tasty jam	assets/NEW_SPRITES/apple_jam.png
 ash	Ash	Useless	assets/sprites/items/ingredients/ash.png
 base_potion	Base Potion	Base potion for almost everything else	assets/NEW_SPRITES/base_potion.png						1
 bittersweet_water	Bittersweet Water	Water with the essence of earth	assets/NEW_SPRITES/bittersweet_water.png						1
@@ -8,10 +5,8 @@ blooming_brew	Blooming Brew	A spicy brew	assets/NEW_SPRITES/blooming_brew.png			
 cocktail_1	Elixir I	Tier I Elixir	assets/NEW_SPRITES/cocktail_1.png						1
 cocktail_2	Elixir II	Tier II Elixir	assets/NEW_SPRITES/cocktail_2.png						1
 cocktail_3	Elixir III	Tier III Elixir	assets/NEW_SPRITES/cocktail_3.png						1
-cooked_apple	Baked Apple		assets/sprites/items/ingredients/baked_apple.png	1
 cooked_drupe	Cracking Drupe		assets/NEW_SPRITES/cooked_drupe.png	1
 cooked_lichen	Baked Lichen		assets/sprites/items/ingredients/baked_lichen.png	1
-crushed_apple	Crushed Apple		assets/sprites/items/ingredients/crushed_apple.png		1	1
 crushed_drupe	Crushed Drupe		assets/NEW_SPRITES/crushed_drupe.png		1	1
 crushed_lichen	Crushed Lichen		assets/sprites/items/ingredients/crushed_lichen.png		1	1
 dandery_water	Dandery Water	Water with feather danders	assets/NEW_SPRITES/dandery_water.png						1
@@ -30,11 +25,11 @@ druped_glowing_flower	Glittering Flameflower	Flameflower fermented with drupe wa
 drupeflower_mix	Drupeflame Mix	Strange drink that some might enjoy (no effects)	assets/NEW_SPRITES/drupeflower_mix.png						1
 drupegrass_cocktail	Faedrupe Cocktail	Odd cocktail (no effects)	assets/NEW_SPRITES/drupegrass_cocktail.png						1
 elixir	Elixir of Life	The ultimate potion!	assets/NEW_SPRITES/elixir.png						1
-extended_base_potion	Extended Base Potion	lasts longer	assets/NEW_SPRITES/extended_base_potion.png						1
-extended_float_potion	Extended Float Potion	lasts longer	assets/NEW_SPRITES/extended_float_potion.png						1
-extended_haste_potion	Extended Haste Potion	lasts longer	assets/NEW_SPRITES/extended_haste_potion.png						1
-extended_strength_potion	Extended Strength Potion	lasts longer	assets/NEW_SPRITES/extended_strength_potion.png						1
-extended_warmth_potion	Extended Warmth Potion	lasts longer	assets/NEW_SPRITES/extended_warmth_potion.png						1
+extended_base_potion	Enhanced Base Potion	Brew it into enhanced potions	assets/NEW_SPRITES/extended_base_potion.png						1
+extended_float_potion	Enhanced Float Potion	Floats you for longer	assets/NEW_SPRITES/extended_float_potion.png						1
+extended_haste_potion	Enhanced Haste Potion	Haste that lasts longer	assets/NEW_SPRITES/extended_haste_potion.png						1
+extended_strength_potion	Enhanced Strength Potion	Strength that lasts longer	assets/NEW_SPRITES/extended_strength_potion.png						1
+extended_warmth_potion	Enhanced Warmth Potion	Warmth II: gets you through the snowstorm	assets/NEW_SPRITES/extended_warmth_potion.png						1
 fae_drupe	Aromatic Drupe		assets/sprites/items/potions/apple_juice.png	1	1
 faefeather_cocktail	Faevulnic Cocktail	(no effects)	assets/NEW_SPRITES/faefeather_cocktail.png						1
 faefeather_mix	Faevulnic Mix	(no effects)	assets/NEW_SPRITES/faefeather_mix.png						1
@@ -78,7 +73,7 @@ muddy_potion	Muddy Potion	Tastes bad (no effects)	assets/NEW_SPRITES/muddy_potio
 mystic_solution	Mystic Solution	First step towards elixir...	assets/NEW_SPRITES/mystic_solution.png						1
 pollen_water	Pollen Water	Distill for salts (no potion effects)	assets/NEW_SPRITES/pollen_water.png						1
 snowgem	Snowgem	So cold it frosts your fingers	assets/NEW_SPRITES/snowgem.png	1	1
-snowgem_dust	Snowgem Dust	cold!	assets/NEW_SPRITES/snowgem_dust.png		1	1
+snowgem_dust	Snowgem Dust	Emanates cold aura! Brew 2 into a warmth potion	assets/NEW_SPRITES/snowgem_dust.png		1	1
 spoiled_drupe	Spoiled Drupe		assets/NEW_SPRITES/spoiled_drupe.png	1	1
 spoiled_feather	Spoiled Feather	useless now	assets/NEW_SPRITES/spoiled_feather.png	1	1
 sticky_brew	Sticky Brew	ew, sticky (no effects)	assets/NEW_SPRITES/sticky_brew.png						1
@@ -115,5 +110,5 @@ planks	Planks	Sawn boards, ready for building	assets/NEW_SPRITES/planks.png
 rock	Rock	rocknroll!	assets/sprites/items/ingredients/rock.png
 quartz	Quartz	makes glass	assets/NEW_SPRITES/quartz.png
 empty_bottle	Empty Bottle	refill near lake	assets/sprites/items/potions/empty_bottle.png
-glaber_claw	Glaber Claw	Curved and sharp, made for digging	assets/NEW_SPRITES/glaber_claw.png
-ice_scale	Ice Scale	Cold, glassy, and it never melts	assets/NEW_SPRITES/ice_scale.png
+glaber_claw	Glaber Claw	Curved and sharp, made for digging. Brew 2 with a base potion	assets/NEW_SPRITES/glaber_claw.png			1
+ice_scale	Ice Scale	Cold, glassy, the cold can't pierce it. Brew 2 with a base potion	assets/NEW_SPRITES/ice_scale.png			1
