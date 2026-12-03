@@ -107,7 +107,12 @@ struct PlayMode : Mode {
 	static constexpr float SNEEZE_SECONDS = 2.2f;
 	static constexpr float SNEEZE_SHAKE_SECONDS = 0.8f;
 	float intro_time = 0.0f;
-	float next_sneeze = 1.5f;
+	float next_sneeze = 2.2f;   //(the first one comes right after the start fade-in)
+
+	// start of the game: black, then the world fades in
+	float start_fade = 0.0f;
+	static constexpr float START_FADE_HOLD = 0.5f;     // seconds of plain black
+	static constexpr float START_FADE_SECONDS = 1.5f;  // then black -> game
 	float sneeze_timer = 0.0f;   // counts down while a sneeze plays
 	glm::vec2 last_view_min = glm::vec2(0.0f); // world pixel at the canvas's top-left last frame (for UI over the world)
 

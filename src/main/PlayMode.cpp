@@ -471,6 +471,7 @@ bool PlayMode::handle_event(SDL_Event const &evt, glm::uvec2 const &window_size)
 void PlayMode::update(float elapsed)
 {
 	hint_time += elapsed;
+	if (start_fade < START_FADE_HOLD + START_FADE_SECONDS) start_fade += elapsed;
 
 	// the ending: the world waits while it plays
 	if (ending_time >= 0.0f)
@@ -1744,6 +1745,18 @@ void PlayMode::draw(glm::uvec2 const &drawable_size)
 			draw_text_outlined(ui_batch, text, glm::vec2(anchor), glm::u8vec4(0xff, 0xf0, 0xa0, 0xff), font_size, float(canvas.scale));
 			y += text_h * 1.4f;
 		}
+		ui_batch.end();
+	}
+
+	//--- start of the game: fades in from black, over everything ---
+	if (start_fade < START_FADE_HOLD + START_FADE_SECONDS)
+	{
+		float t = std::clamp((start_fade - START_FADE_HOLD) / START_FADE_SECONDS, 0.0f, 1.0f);
+		float dark = 1.0f - t * t * (3.0f - 2.0f * t); //smoothstep: eases in and out
+		float a = 1.0f - std::pow(1.0f - dark, 2.2f);   //(blending happens in linear color: this makes the fade look even on screen)
+		glm::mat4 screen_to_clip = glm::ortho(0.0f, float(drawable_size.x), float(drawable_size.y), 0.0f);
+		ui_batch.begin(screen_to_clip);
+		ui_batch.fill_rect(Rect{0.0f, 0.0f, float(drawable_size.x), float(drawable_size.y)}, glm::u8vec4(0, 0, 0, uint8_t(std::round(255.0f * a))));
 		ui_batch.end();
 	}
 
