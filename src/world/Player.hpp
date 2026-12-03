@@ -5,6 +5,7 @@
 #include "../inventory/Effect.hpp"
 
 #include <glm/glm.hpp>
+#include <iosfwd>
 #include <map>
 
 struct World;
@@ -38,6 +39,7 @@ public:
 
 
 	Rect hitbox() const override;
+	glm::vec2 body_center() const;
 	void draw(Sprites &batch) const override;
 
 	// footstep dust that fits the ground at 'feet' (grass, snow, or plain)
@@ -47,6 +49,8 @@ public:
 
 	std::string save() const override;
     void load(std::string line) override;
+	// Consumes both coordinate fields and keeps the fallback position if they are invalid.
+	static bool read_save_position(std::istream &in, glm::vec2 &position);
 
 	// The area right in front of the feet, in the facing direction.
 	// Whatever entity this overlaps is what pressing E interacts with.
